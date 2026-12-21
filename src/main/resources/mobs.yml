@@ -1,0 +1,383 @@
+mobs:
+  goblin_scout:
+    name: '<#CBD5E1>Гоблин-разведчик'
+    base: ZOMBIE
+    sprite: goblin_scout
+    scale: 0.85
+    health: 24.0
+    damage: 4.0
+    speed: 0.26
+    xp: 6
+    coins: [3, 8]
+    level: 1
+    boss: false
+    abilities: []
+    card-drops:
+      - rank: F
+        chance: 0.04
+  goblin_warrior:
+    name: '<#CBD5E1>Гоблин-воин'
+    base: ZOMBIE
+    sprite: goblin_warrior
+    scale: 0.95
+    health: 38.0
+    damage: 6.0
+    speed: 0.27
+    xp: 10
+    coins: [6, 12]
+    level: 2
+    boss: false
+    abilities: []
+    card-drops:
+      - rank: F
+        chance: 0.05
+      - rank: E
+        chance: 0.02
+  goblin_archer:
+    name: '<#CBD5E1>Гоблин-лучник'
+    base: SKELETON
+    sprite: goblin_archer
+    scale: 0.9
+    health: 30.0
+    damage: 5.0
+    speed: 0.28
+    xp: 9
+    coins: [5, 11]
+    level: 2
+    boss: false
+    abilities: []
+    card-drops:
+      - rank: F
+        chance: 0.05
+      - rank: E
+        chance: 0.02
+  goblin_shaman:
+    name: '<#38BDF8>Гоблин-шаман'
+    base: WITCH
+    sprite: goblin_shaman
+    scale: 1.0
+    health: 48.0
+    damage: 7.0
+    speed: 0.24
+    xp: 16
+    coins: [10, 18]
+    level: 3
+    boss: false
+    abilities:
+      - type: HEAL
+        every: 8
+        amount: 6.0
+    card-drops:
+      - rank: D
+        chance: 0.06
+      - rank: E
+        chance: 0.04
+  hobgoblin:
+    name: '<#FBBF24>Хобгоблин-громила'
+    base: VINDICATOR
+    sprite: hobgoblin
+    scale: 1.15
+    health: 75.0
+    damage: 9.0
+    speed: 0.25
+    xp: 24
+    coins: [14, 24]
+    level: 4
+    boss: false
+    abilities:
+      - type: SLAM
+        every: 9
+        radius: 3.0
+        damage: 5.0
+    card-drops:
+      - rank: C
+        chance: 0.05
+      - rank: D
+        chance: 0.04
+  skeleton_archer:
+    name: '<#CBD5E1>Скелет-лучник'
+    base: SKELETON
+    sprite: skeleton_archer
+    scale: 1.0
+    health: 42.0
+    damage: 6.0
+    speed: 0.26
+    xp: 14
+    coins: [8, 15]
+    level: 3
+    boss: false
+    abilities: []
+    card-drops:
+      - rank: D
+        chance: 0.05
+      - rank: E
+        chance: 0.04
+  forest_wolf:
+    name: '<#CBD5E1>Лесной волк'
+    base: WOLF
+    sprite: forest_wolf
+    scale: 1.0
+    health: 34.0
+    damage: 5.0
+    speed: 0.30
+    xp: 8
+    coins: [4, 10]
+    level: 2
+    boss: false
+    abilities: []
+    card-drops:
+      - rank: E
+        chance: 0.04
+  orc_warrior:
+    name: '<#FBBF24>Орк-рубака'
+    base: VINDICATOR
+    sprite: orc_warrior
+    scale: 1.3
+    health: 110.0
+    damage: 12.0
+    speed: 0.25
+    xp: 32
+    coins: [20, 32]
+    level: 6
+    boss: false
+    abilities:
+      - type: SLAM
+        every: 10
+        radius: 3.5
+        damage: 6.0
+    card-drops:
+      - rank: B
+        chance: 0.05
+      - rank: C
+        chance: 0.03
+  orc_brute:
+    name: '<#F87171>Орк-громила'
+    base: RAVAGER
+    sprite: orc_brute
+    scale: 1.0
+    health: 160.0
+    damage: 14.0
+    speed: 0.23
+    xp: 45
+    coins: [28, 44]
+    level: 7
+    boss: false
+    abilities:
+      - type: SLAM
+        every: 8
+        radius: 4.0
+        damage: 8.0
+    card-drops:
+      - rank: B
+        chance: 0.07
+      - rank: C
+        chance: 0.04
+  dark_mage:
+    name: '<#38BDF8>Тёмный маг'
+    base: EVOKER
+    sprite: dark_mage
+    scale: 1.0
+    health: 90.0
+    damage: 10.0
+    speed: 0.24
+    xp: 38
+    coins: [25, 40]
+    level: 7
+    boss: false
+    abilities:
+      - type: FIREBALL
+        every: 6
+        damage: 8.0
+      - type: TELEPORT
+        every: 12
+    card-drops:
+      - rank: B
+        chance: 0.06
+  ice_golem:
+    name: '<#38BDF8>Ледяной голем'
+    base: VINDICATOR
+    sprite: ice_golem
+    scale: 1.6
+    health: 180.0
+    damage: 14.0
+    speed: 0.22
+    xp: 50
+    coins: [30, 48]
+    level: 8
+    boss: false
+    abilities:
+      - type: SLAM
+        every: 7
+        radius: 4.0
+        damage: 9.0
+    card-drops:
+      - rank: A
+        chance: 0.05
+      - rank: B
+        chance: 0.05
+  hobgoblin_chief:
+    name: '<#F87171>Кровожадный Хобгоблин'
+    base: VINDICATOR
+    sprite: hobgoblin_chief
+    scale: 1.7
+    health: 320.0
+    damage: 11.0
+    speed: 0.26
+    xp: 90
+    coins: [80, 130]
+    level: 5
+    boss: true
+    bossbar:
+      title: '<#F87171>Кровожадный Хобгоблин'
+      color: RED
+    abilities:
+      - type: SLAM
+        every: 7
+        radius: 4.0
+        damage: 7.0
+      - type: SUMMON
+        every: 12
+        mob: goblin_warrior
+        amount: 2
+    card-drops:
+      - rank: C
+        chance: 0.6
+      - rank: D
+        chance: 1.0
+  orc_warlord:
+    name: '<#F87171>Вождь орков Громад'
+    base: VINDICATOR
+    sprite: orc_warlord
+    scale: 1.9
+    health: 520.0
+    damage: 14.0
+    speed: 0.27
+    xp: 150
+    coins: [140, 200]
+    level: 9
+    boss: true
+    bossbar:
+      title: '<#F87171>Вождь орков Громад'
+      color: YELLOW
+    abilities:
+      - type: SLAM
+        every: 6
+        radius: 4.5
+        damage: 9.0
+      - type: SUMMON
+        every: 10
+        mob: orc_warrior
+        amount: 2
+      - type: TELEPORT
+        every: 14
+    card-drops:
+      - rank: A
+        chance: 0.5
+      - rank: B
+        chance: 1.0
+  ancient_lich:
+    name: '<#F87171>Древний Лич Ксарот'
+    base: WITHER_SKELETON
+    sprite: ancient_lich
+    scale: 1.6
+    health: 700.0
+    damage: 16.0
+    speed: 0.24
+    xp: 220
+    coins: [200, 280]
+    level: 12
+    boss: true
+    bossbar:
+      title: '<#F87171>Древний Лич Ксарот'
+      color: PURPLE
+    abilities:
+      - type: FIREBALL
+        every: 5
+        damage: 10.0
+      - type: SUMMON
+        every: 12
+        mob: skeleton_archer
+        amount: 3
+      - type: TELEPORT
+        every: 9
+      - type: HEAL
+        every: 10
+        amount: 40.0
+    card-drops:
+      - rank: S
+        chance: 0.5
+      - rank: A
+        chance: 0.8
+      - rank: B
+        chance: 1.0
+  ice_colossus:
+    name: '<#F87171>Ледяной Колосс'
+    base: VINDICATOR
+    sprite: ice_colossus
+    scale: 2.2
+    health: 900.0
+    damage: 18.0
+    speed: 0.21
+    xp: 300
+    coins: [260, 360]
+    level: 14
+    boss: true
+    bossbar:
+      title: '<#F87171>Ледяной Колосс'
+      color: BLUE
+    abilities:
+      - type: SLAM
+        every: 6
+        radius: 5.5
+        damage: 12.0
+      - type: SUMMON
+        every: 14
+        mob: ice_golem
+        amount: 1
+      - type: HEAL
+        every: 12
+        amount: 50.0
+    card-drops:
+      - rank: S
+        chance: 0.6
+      - rank: A
+        chance: 1.0
+  void_dragon:
+    name: '<#F87171>Дракон Пустоты'
+    base: PHANTOM
+    sprite: void_dragon
+    scale: 2.6
+    health: 1500.0
+    damage: 22.0
+    speed: 0.30
+    xp: 500
+    coins: [450, 650]
+    level: 18
+    boss: true
+    bossbar:
+      title: '<#F87171>Дракон Пустоты'
+      color: PINK
+    abilities:
+      - type: FIREBALL
+        every: 4
+        damage: 14.0
+      - type: SLAM
+        every: 7
+        radius: 6.0
+        damage: 16.0
+      - type: SUMMON
+        every: 12
+        mob: dark_mage
+        amount: 2
+      - type: TELEPORT
+        every: 10
+      - type: HEAL
+        every: 14
+        amount: 80.0
+    card-drops:
+      - rank: SSS
+        chance: 0.35
+      - rank: SS
+        chance: 0.5
+      - rank: S
+        chance: 1.0

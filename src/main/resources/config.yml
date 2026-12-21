@@ -1,0 +1,86 @@
+# AuraGuild — гильдия авантюристов. Основные настройки.
+
+guild:
+  name: 'Гильдия авантюристов'
+  # Стартовый баланс монет у нового игрока
+  start-coins: 250
+  # Порог силы коллекции (сумма attack+defense+luck всех карт с копиями) для ранга авантюриста
+  rank-thresholds:
+    E: 8
+    D: 20
+    C: 40
+    B: 70
+    A: 110
+    S: 170
+    SS: 260
+    SSS: 400
+    SSS+: 600
+  draw:
+    # Стоимость одного призыва карты
+    single-cost: 100
+    # Стоимость призыва десяти карт
+    multi-cost: 900
+    multi-count: 10
+  bonuses:
+    # +урона игроку за каждую единицу атаки карт
+    attack-per-point: 0.12
+    # +% снижения получаемого урона за каждую единицу защиты
+    defense-percent-per-point: 0.4
+    # Максимальное снижение урона, %
+    max-defense-percent: 50.0
+    # +% к шансу дропа карт и монетам за каждую единицу удачи
+    luck-percent-per-point: 0.5
+  quests:
+    # Максимум одновременно активных заданий
+    max-active: 6
+    # Показывать отслеживаемое задание в actionbar
+    actionbar-hud: true
+    # Обновление actionbar в тиках
+    hud-interval-ticks: 20
+
+npc:
+  name: '<#FBBF24>Мастер гильдии'
+  scale: 1.15
+  hologram:
+    enabled: true
+    text:
+      - '<#FBBF24>Мастер гильдии'
+      - '<#64748B>Нажмите, чтобы поговорить'
+
+spawning:
+  enabled: true
+  worlds:
+    - world
+  interval-seconds: 25
+  max-per-player: 4
+  radius: 40
+  min-distance: 12
+  max-distance: 28
+  chance: 0.6
+  bosses: false
+
+resource-pack:
+  enabled: true
+  auto-load-on-join: true
+  required: false
+  prompt: '<#FBBF24>Загрузить ресурспак AuraGuild?'
+  url: ''
+  public-host: ''
+  http:
+    host: '0.0.0.0'
+    port: 8124
+    path: '/auraguild/pack.zip'
+
+messages:
+  prefix: '<#FBBF24>Гильдия <#64748B>» '
+  no-permission: '<#F87171>› <#CBD5E1>Недостаточно прав.'
+  player-only: '<#F87171>› <#CBD5E1>Команда доступна только игрокам.'
+  player-not-found: '<#F87171>› <#CBD5E1>Игрок <#38BDF8>{target} <#CBD5E1>не найден.'
+  reloaded: '<#4ADE80>› <#CBD5E1>Конфигурация AuraGuild перезагружена.'
+  unknown-subcommand: '<#F87171>› <#CBD5E1>Неизвестная подкоманда. Используйте <#38BDF8>/guild<#CBD5E1>.'
+  not-enough-coins: '<#F87171>› <#CBD5E1>Недостаточно монет: нужно <#FBBF24>{cost}<#CBD5E1>.'
+  pack:
+    auto-on: '<#4ADE80>› <#CBD5E1>Автозагрузка ресурспака при входе включена — ресурспак отправлен.'
+    auto-off: '<#FBBF24>› <#CBD5E1>Автозагрузка ресурспака при входе выключена.'
+    sending: '<#38BDF8>› <#CBD5E1>Отправляю ресурспак.'
+    not-ready: '<#F87171>› <#CBD5E1>Ресурспак ещё не готов или отключён.'

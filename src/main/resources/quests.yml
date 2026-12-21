@@ -1,0 +1,433 @@
+quests:
+  story_1:
+    type: STORY
+    order: 1
+    title: '<#FBBF24>Первое поручение'
+    description: 'Гоблины-разведчики обнаглели и топчут южную дорогу. Проучи пятерых — и гильдия запомнит твоё имя.'
+    requires: ''
+    objectives:
+      - type: KILL_MOB
+        target: 'goblin_scout'
+        amount: 5
+    rewards:
+      coins: 150
+      xp: 60
+      cards:
+        - rank: F
+        - rank: E
+      guaranteed-cards: []
+    cooldown-seconds: 0
+    dialog:
+      offer: 'Добро пожаловать в гильдию, новичок. У южной заставы шастают гоблины-разведчики. Сходи, прогони пятерых, а я посмотрю, на что ты годишься.'
+      progress: 'Разведчики всё ещё топчут дорогу? Возьми меч и возвращайся, когда их станет на пятерых меньше.'
+      complete: 'Вот это дело! Гильдия любит расторопных. Держи монеты, опыт и первые карточки в твою коллекцию.'
+  story_2:
+    type: STORY
+    order: 2
+    title: '<#FBBF24>Гоблинский дозор'
+    description: 'Разведчики доложили о дозоре у ручья: воины и лучники готовят налёты на караваны.'
+    requires: 'story_1'
+    objectives:
+      - type: KILL_MOB
+        target: 'goblin_warrior'
+        amount: 6
+      - type: KILL_MOB
+        target: 'goblin_archer'
+        amount: 4
+    rewards:
+      coins: 280
+      xp: 110
+      cards:
+        - rank: E
+        - rank: D
+      guaranteed-cards: []
+    cooldown-seconds: 0
+    dialog:
+      offer: 'Разведчики, которых ты прогнал, привели дозор к ручью. Шесть воинов и четыре лучника — вот твой следующий урок.'
+      progress: 'Дозор у ручья ещё держится? Сначала рубаки, потом лучники — не дай им закидать тебя стрелами.'
+      complete: 'Чисто сработано. Теперь караваны вздохнут спокойно, а ты заслужил карточку повыше рангом.'
+  story_3:
+    type: STORY
+    order: 3
+    title: '<#FBBF24>Шаманы у ручья'
+    description: 'Гоблинские шаманы лечат отряды и собирают карточки в свою коллекцию. Настало время нанести ответный визит.'
+    requires: 'story_2'
+    objectives:
+      - type: KILL_MOB
+        target: 'goblin_shaman'
+        amount: 2
+      - type: OWN_CARD
+        target: 'rank:E'
+        amount: 2
+    rewards:
+      coins: 450
+      xp: 180
+      cards:
+        - rank: D
+      guaranteed-cards:
+        - goblin_shaman
+    cooldown-seconds: 0
+    dialog:
+      offer: 'Шаманы у ручья поднимают боевой дух гоблинов и лечат их раны. Убей двоих, а заодно покажи, что у тебя в коллекции уже есть хотя бы две карточки ранга E и выше.'
+      progress: 'Шаманы всё ещё бормочут свои заклинания? И не забудь про коллекцию: мне нужна карточка ранга E или выше.'
+      complete: 'Шаманы умолкли, а коллекция у тебя растёт. Вот тебе карточка шамана в подарок — теперь ты знаешь, с кем имеешь дело.'
+  story_4:
+    type: STORY
+    order: 4
+    title: '<#F87171>Кровожадный Хобгоблин'
+    description: 'Гоблины служат кому-то покрупнее. Найди их главаря — Кровожадного Хобгобина — и положи конец разбою.'
+    requires: 'story_3'
+    objectives:
+      - type: KILL_BOSS
+        target: 'hobgoblin_chief'
+        amount: 1
+    rewards:
+      coins: 700
+      xp: 260
+      cards:
+        - rank: C
+      guaranteed-cards:
+        - hobgoblin
+    cooldown-seconds: 0
+    dialog:
+      offer: 'За гоблинской мелочью стоит Кровожадный Хобгоблин. Он зовёт подмогу и бьёт по площади — держись на ногах и не стой в куче.'
+      progress: 'Хобгоблин всё ещё жив? Тогда гоблины не уймутся. Отдохни, пополни припасы и возвращайся к бою.'
+      complete: 'Ты свалил главаря! Гоблины разбегаются. Забирай награду и карточку Хобгоблина — достойный трофей.'
+  story_5:
+    type: STORY
+    order: 5
+    title: '<#FBBF24>Оркский рубеж'
+    description: 'За гоблинскими землями начинается рубеж орков. Разбей шесть рубаков и двух громил, чтобы открыть путь вглубь.'
+    requires: 'story_4'
+    objectives:
+      - type: KILL_MOB
+        target: 'orc_warrior'
+        amount: 6
+      - type: KILL_MOB
+        target: 'orc_brute'
+        amount: 2
+    rewards:
+      coins: 1000
+      xp: 380
+      cards:
+        - rank: B
+        - rank: C
+      guaranteed-cards: []
+    cooldown-seconds: 0
+    dialog:
+      offer: 'Хобгоблин был лишь прихвостнем. Дальше — оркский рубеж. Шесть рубаков и два громилы, и путь на юг будет открыт.'
+      progress: 'Орки только злее от твоего натиска. Громилы бьют больно — не подставляйся под удар.'
+      complete: 'Рубеж прорван! Орки откатились к своим вождям. Держи награду — ты уже не новичок.'
+  story_6:
+    type: STORY
+    order: 6
+    title: '<#F87171>Вождь орков Громад'
+    description: 'Вождь орков Громад собирает силы для похода на город. Покажи, что такое настоящая сила, и принеси его карточку.'
+    requires: 'story_5'
+    objectives:
+      - type: KILL_BOSS
+        target: 'orc_warlord'
+        amount: 1
+      - type: OWN_CARD
+        target: 'rank:B'
+        amount: 2
+    rewards:
+      coins: 1500
+      xp: 520
+      cards:
+        - rank: A
+      guaranteed-cards:
+        - orc_warlord
+    cooldown-seconds: 0
+    dialog:
+      offer: 'Вождь орков Громад — гроза всей округи. Он зовёт рубаков и умеет исчезать из-под удара. Принеси мне весть о его смерти и покажи две карточки ранга B или выше.'
+      progress: 'Вождь ещё силён в своих горах? Тогда иди за ним. И проверь коллекцию — двух карточек ранга B или выше у тебя может не хватать.'
+      complete: 'Вождь пал! Громады лишились головы. Забирай награду, карточку вождя и место в строю лучших авантюристов.'
+  story_7:
+    type: STORY
+    order: 7
+    title: '<#F87171>Тени древних'
+    description: 'Орки были цветочками. На севере поднялись Древний Лич Ксарот и Ледяной Колосс — древний союз тьмы и стужи.'
+    requires: 'story_6'
+    objectives:
+      - type: KILL_BOSS
+        target: 'ancient_lich'
+        amount: 1
+      - type: KILL_BOSS
+        target: 'ice_colossus'
+        amount: 1
+    rewards:
+      coins: 2400
+      xp: 800
+      cards:
+        - rank: S
+        - rank: A
+      guaranteed-cards:
+        - arch_lich
+    cooldown-seconds: 0
+    dialog:
+      offer: 'На севере пробудились древние тени: лич Ксарот и Ледяной Колосс. Одному тебя не справиться — собери отряд и уложи обоих.'
+      progress: 'Тени ещё дышат? Колосс лечится и бьёт по земле, лич кидается огнём и зовёт скелетов. Действуй по одному.'
+      complete: 'Ты сделал невозможное — погасил обе тени! Гильдия гордится тобой. Вот награда и карточка архилича.'
+  story_8:
+    type: STORY
+    order: 8
+    title: '<#F87171>Дракон Пустоты'
+    description: 'Из разлома над северными пиками поднялся Дракон Пустоты. Это последний рубеж перед тьмой — и твой главный бой.'
+    requires: 'story_7'
+    objectives:
+      - type: KILL_BOSS
+        target: 'void_dragon'
+        amount: 1
+      - type: OWN_CARD
+        target: 'rank:SSS'
+        amount: 1
+    rewards:
+      coins: 5000
+      xp: 1500
+      cards:
+        - rank: SSS+
+        - rank: SSS
+      guaranteed-cards:
+        - void_dragon
+    cooldown-seconds: 0
+    dialog:
+      offer: 'Дракон Пустоты — не просто зверь, а воплощение самой Тьмы. Он жжёт огнём, зовёт магов и затягивает раны. Но ты уже готов: покажи мне карточку ранга SSS или выше и снеси дракона.'
+      progress: 'Дракон всё ещё кружит в небе? Смотри в оба: он исчезает и лечится, а его огонь не прощает ошибок.'
+      complete: 'Пустота отступила! Легенды будут рассказывать о тебе. Забирай высшую награду и карточку Дракона Пустоты.'
+  daily_goblins:
+    type: DAILY
+    title: '<#38BDF8>Ежедневный заказ: гоблинский сброд'
+    description: 'Гильдейский заказ на день: проредить гоблинский сброд у южных трактов.'
+    requires: ''
+    objectives:
+      - type: KILL_MOB
+        target: 'goblin_scout'
+        amount: 10
+      - type: KILL_MOB
+        target: 'goblin_warrior'
+        amount: 6
+    rewards:
+      coins: 400
+      xp: 120
+      cards:
+        - rank: F
+        - rank: E
+        - rank: D
+      guaranteed-cards: []
+    cooldown-seconds: 72000
+    dialog:
+      offer: 'Свежий ежедневный заказ: десяток разведчиков и шесть воинов. Работа нехитрая, зато платят сразу и карточками.'
+      progress: 'Заказ ещё не закрыт: трактирщики жалуются на гоблинов. Добей остальных и возвращайся за наградой.'
+      complete: 'Дороги снова спокойны. Держи монеты и карточки — завтра будет новый заказ.'
+  daily_archers:
+    type: DAILY
+    title: '<#38BDF8>Ежедневный заказ: лесные стрелки'
+    description: 'Гоблинские лучники заняли лесные тропы. Зачисти восемь стрелков, чтобы торговцы снова прошли через лес.'
+    requires: ''
+    objectives:
+      - type: KILL_MOB
+        target: 'goblin_archer'
+        amount: 8
+    rewards:
+      coins: 380
+      xp: 110
+      cards:
+        - rank: F
+        - rank: E
+      guaranteed-cards: []
+    cooldown-seconds: 72000
+    dialog:
+      offer: 'Торговцы просят расчистить лесные тропы: там засели восемь гоблинских лучников. Сделай это — и заказ твой.'
+      progress: 'Стрелки всё ещё сидят на ветках? Подкрадывайся и не дай им выстрелить первыми.'
+      complete: 'Тропы свободны! Купеческий союз доволен, а твоя награда уже ждёт.'
+  daily_shamans:
+    type: DAILY
+    title: '<#38BDF8>Ежедневный заказ: шаманы у ручья'
+    description: 'Шаманы снова собирают гоблинов у ручья. Гильдия платит за каждого, кто прекратит их лечение.'
+    requires: ''
+    objectives:
+      - type: KILL_MOB
+        target: 'goblin_shaman'
+        amount: 3
+    rewards:
+      coins: 520
+      xp: 160
+      cards:
+        - rank: D
+        - rank: C
+      guaranteed-cards: []
+    cooldown-seconds: 72000
+    dialog:
+      offer: 'Шаманы у ручья опять лечат свои отряды. Три головы — и заказ закрыт, а награда твоя.'
+      progress: 'Пока шаманы живы, гоблины держатся. Не оставляй их в живых.'
+      complete: 'Ручей очищен от шаманских обрядов. Отличная работа, держи награду.'
+  daily_orcs:
+    type: DAILY
+    title: '<#38BDF8>Ежедневный заказ: оркский набег'
+    description: 'Орки снова жгут амбары на границе. Пять рубаков и два громилы — и граница будет спокойна.'
+    requires: ''
+    objectives:
+      - type: KILL_MOB
+        target: 'orc_warrior'
+        amount: 5
+      - type: KILL_MOB
+        target: 'orc_brute'
+        amount: 2
+    rewards:
+      coins: 750
+      xp: 240
+      cards:
+        - rank: B
+        - rank: C
+      guaranteed-cards: []
+    cooldown-seconds: 72000
+    dialog:
+      offer: 'Орки опять жгут амбары. Пять рубаков и два громилы — вот сегодняшний счёт гильдии.'
+      progress: 'Оркский набег ещё не остановлен. Громилы бьют по площади — двигайся, не стой на месте.'
+      complete: 'Набег отбит! Держи монеты и карточки, а завтра приходи за новым заказом.'
+  daily_boss:
+    type: DAILY
+    title: '<#38BDF8>Ежедневный заказ: головы боссов'
+    description: 'Гильдия платит по повышенному тарифу за любого поверженного босса. Один босс в день — и награда твоя.'
+    requires: ''
+    objectives:
+      - type: KILL_ANY
+        target: 'boss'
+        amount: 1
+    rewards:
+      coins: 900
+      xp: 300
+      cards:
+        - rank: A
+        - rank: B
+      guaranteed-cards: []
+    cooldown-seconds: 72000
+    dialog:
+      offer: 'Совет гильдии объявил премиальный заказ: любой босс, любая локация. Уложишь одного — получишь награду.'
+      progress: 'Ни одного босса за сегодня? Выбери по силам — и не забывай про его способности.'
+      complete: 'Босс повержен! Совет гильдии доволен, а тебе — щедрая награда и карточки рангом повыше.'
+  daily_draw:
+    type: DAILY
+    title: '<#38BDF8>Ежедневный заказ: удача коллекционера'
+    description: 'Гильдия закупает данные о вытянутых картах. Вытяни три любые карты и получи награду за старания.'
+    requires: ''
+    objectives:
+      - type: DRAW_CARD
+        target: 'any'
+        amount: 3
+    rewards:
+      coins: 500
+      xp: 140
+      cards:
+        - rank: D
+      guaranteed-cards: []
+    cooldown-seconds: 72000
+    dialog:
+      offer: 'Заказ для упорных: вытяни три любые карты, и гильдия вознаградит тебя. Удача и упорство — лучшие друзья.'
+      progress: 'Ты вытянул ещё не все карты. Загляни в коллекцию и пополняй её — до трёх штук.'
+      complete: 'Три карты — есть! Держи награду и продолжай собирать коллекцию.'
+  bounty_hobgoblin:
+    type: BOUNTY
+    title: '<#F87171>Контракт: Кровожадный Хобгоблин'
+    description: 'Назначена награда за голову Кровожадного Хобгобина. Контракт действует ограниченное время.'
+    requires: ''
+    objectives:
+      - type: KILL_BOSS
+        target: 'hobgoblin_chief'
+        amount: 1
+    rewards:
+      coins: 600
+      xp: 200
+      cards:
+        - rank: C
+        - rank: D
+      guaranteed-cards: []
+    cooldown-seconds: 3600
+    dialog:
+      offer: 'Гильдия объявила награду за Хобгобина. Он зовёт подмогу и бьёт по площади — подойди с щитом или с головой.'
+      progress: 'Контракт ещё не закрыт. Хобгоблин не будет ждать — и у тебя не так много времени.'
+      complete: 'Контракт выполнен! Награда твоя, а доска объявлений выдохнёт спокойно.'
+  bounty_warlord:
+    type: BOUNTY
+    title: '<#F87171>Контракт: Вождь орков Громад'
+    description: 'За голову вождя орков назначена крупная награда. Контракт для опытных авантюристов.'
+    requires: ''
+    objectives:
+      - type: KILL_BOSS
+        target: 'orc_warlord'
+        amount: 1
+    rewards:
+      coins: 1200
+      xp: 420
+      cards:
+        - rank: A
+        - rank: B
+      guaranteed-cards: []
+    cooldown-seconds: 3600
+    dialog:
+      offer: 'Контракт на вождя орков. Он зовёт рубаков и уходит из-под удара — надейся на выносливость и точный удар.'
+      progress: 'Вождь ещё жив, а контракт истекает. Забирай награду, пока она твоя.'
+      complete: 'Вождь пал от твоей руки! Награда крупная, и карточка ранга A тебе к лицу.'
+  bounty_lich:
+    type: BOUNTY
+    title: '<#F87171>Контракт: Древний Лич Ксарот'
+    description: 'Церковь просит упокоить Древнего Лича. Награда высока, но и опасность не меньше.'
+    requires: ''
+    objectives:
+      - type: KILL_BOSS
+        target: 'ancient_lich'
+        amount: 1
+    rewards:
+      coins: 1900
+      xp: 650
+      cards:
+        - rank: S
+        - rank: A
+      guaranteed-cards: []
+    cooldown-seconds: 3600
+    dialog:
+      offer: 'Церковь просит упокоить Лича. Он жжёт огнём, зовёт скелетов и лечится — бой будет долгим.'
+      progress: 'Лич всё ещё держит свою башню? Не тяни: контракт не вечен.'
+      complete: 'Лич упокоен! Церковь и гильдия благодарят тебя. Награда достойна подвига.'
+  bounty_colossus:
+    type: BOUNTY
+    title: '<#F87171>Контракт: Ледяной Колосс'
+    description: 'Ледяной Колосс перекрыл северные перевалы. Гильдия назначает награду за его уничтожение.'
+    requires: ''
+    objectives:
+      - type: KILL_BOSS
+        target: 'ice_colossus'
+        amount: 1
+    rewards:
+      coins: 2100
+      xp: 700
+      cards:
+        - rank: S
+      guaranteed-cards: []
+    cooldown-seconds: 3600
+    dialog:
+      offer: 'Колосс перекрыл северные перевалы. Он бьёт по земле и лечится — запасись зельями и терпением.'
+      progress: 'Колосс ещё на ногах? Не дай ему восстановиться и закрой контракт.'
+      complete: 'Колосс рассыпался на льдинки! Перевалы открыты, а награда — твоя.'
+  bounty_dragon:
+    type: BOUNTY
+    title: '<#F87171>Контракт: Дракон Пустоты'
+    description: 'Высший контракт гильдии: уничтожить Дракона Пустоты. За такую голову платят по-королевски.'
+    requires: ''
+    objectives:
+      - type: KILL_BOSS
+        target: 'void_dragon'
+        amount: 1
+    rewards:
+      coins: 4200
+      xp: 1300
+      cards:
+        - rank: SSS+
+        - rank: SS
+      guaranteed-cards: []
+    cooldown-seconds: 3600
+    dialog:
+      offer: 'Это высший контракт гильдии — Дракон Пустоты. Он жжёт огнём, бьёт по площади, зовёт магов и лечится. Иди в отряде или не иди вовсе.'
+      progress: 'Дракон ещё кружит над пиками? Время контракта тает, как и его терпение.'
+      complete: 'Невероятно! Дракон Пустоты пал. Гильдия впишет твоё имя в летопись, а награда говорит сама за себя.'

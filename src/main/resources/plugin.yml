@@ -1,0 +1,26 @@
+name: AuraGuild
+version: '${version}'
+main: ru.auracode.auraguild.AuraGuild
+api-version: '1.21'
+authors: [AuraCode]
+description: 'Гильдия авантюристов: кастомные карточки рангов F–SSS+, коллекция без инвентаря, NPC мастер гильдии с диалогами, квесты, монстры и боссы'
+
+commands:
+  guild:
+    description: 'Гильдия авантюристов — меню, карты, квесты, призыв карт, ресурспак'
+    usage: '/guild [cards|quests|card|draw|stats|track|talk|pack|answer|story|help]'
+    aliases: [g, гильдия, ag]
+    permission: auraguild.use
+  guildadmin:
+    description: 'Администрирование AuraGuild — NPC, монстры, боссы, карты, квесты, конфигурация'
+    usage: '/guildadmin [reload|npc|mob|boss|killall|give|quest|gui]'
+    aliases: [ga, gadmin, guildadm]
+    permission: auraguild.admin
+
+permissions:
+  auraguild.use:
+    description: 'Доступ к команде /guild, коллекции карт, квестам и призыву карт'
+    default: true
+  auraguild.admin:
+    description: 'Администрирование AuraGuild: NPC, монстры, боссы, выдача карт, квесты, перезагрузка'
+    default: op
