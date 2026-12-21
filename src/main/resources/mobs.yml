@@ -12,9 +12,6 @@ mobs:
     level: 1
     boss: false
     abilities: []
-    card-drops:
-      - rank: F
-        chance: 0.04
   goblin_warrior:
     name: '<#CBD5E1>Гоблин-воин'
     base: ZOMBIE
@@ -28,11 +25,6 @@ mobs:
     level: 2
     boss: false
     abilities: []
-    card-drops:
-      - rank: F
-        chance: 0.05
-      - rank: E
-        chance: 0.02
   goblin_archer:
     name: '<#CBD5E1>Гоблин-лучник'
     base: SKELETON
@@ -46,11 +38,6 @@ mobs:
     level: 2
     boss: false
     abilities: []
-    card-drops:
-      - rank: F
-        chance: 0.05
-      - rank: E
-        chance: 0.02
   goblin_shaman:
     name: '<#38BDF8>Гоблин-шаман'
     base: WITCH
@@ -67,11 +54,6 @@ mobs:
       - type: HEAL
         every: 8
         amount: 6.0
-    card-drops:
-      - rank: D
-        chance: 0.06
-      - rank: E
-        chance: 0.04
   hobgoblin:
     name: '<#FBBF24>Хобгоблин-громила'
     base: VINDICATOR
@@ -89,11 +71,6 @@ mobs:
         every: 9
         radius: 3.0
         damage: 5.0
-    card-drops:
-      - rank: C
-        chance: 0.05
-      - rank: D
-        chance: 0.04
   skeleton_archer:
     name: '<#CBD5E1>Скелет-лучник'
     base: SKELETON
@@ -107,11 +84,6 @@ mobs:
     level: 3
     boss: false
     abilities: []
-    card-drops:
-      - rank: D
-        chance: 0.05
-      - rank: E
-        chance: 0.04
   forest_wolf:
     name: '<#CBD5E1>Лесной волк'
     base: WOLF
@@ -125,9 +97,6 @@ mobs:
     level: 2
     boss: false
     abilities: []
-    card-drops:
-      - rank: E
-        chance: 0.04
   orc_warrior:
     name: '<#FBBF24>Орк-рубака'
     base: VINDICATOR
@@ -145,11 +114,6 @@ mobs:
         every: 10
         radius: 3.5
         damage: 6.0
-    card-drops:
-      - rank: B
-        chance: 0.05
-      - rank: C
-        chance: 0.03
   orc_brute:
     name: '<#F87171>Орк-громила'
     base: RAVAGER
@@ -167,11 +131,6 @@ mobs:
         every: 8
         radius: 4.0
         damage: 8.0
-    card-drops:
-      - rank: B
-        chance: 0.07
-      - rank: C
-        chance: 0.04
   dark_mage:
     name: '<#38BDF8>Тёмный маг'
     base: EVOKER
@@ -190,9 +149,6 @@ mobs:
         damage: 8.0
       - type: TELEPORT
         every: 12
-    card-drops:
-      - rank: B
-        chance: 0.06
   ice_golem:
     name: '<#38BDF8>Ледяной голем'
     base: VINDICATOR
@@ -210,11 +166,6 @@ mobs:
         every: 7
         radius: 4.0
         damage: 9.0
-    card-drops:
-      - rank: A
-        chance: 0.05
-      - rank: B
-        chance: 0.05
   hobgoblin_chief:
     name: '<#F87171>Кровожадный Хобгоблин'
     base: VINDICATOR
@@ -239,11 +190,6 @@ mobs:
         every: 12
         mob: goblin_warrior
         amount: 2
-    card-drops:
-      - rank: C
-        chance: 0.6
-      - rank: D
-        chance: 1.0
   orc_warlord:
     name: '<#F87171>Вождь орков Громад'
     base: VINDICATOR
@@ -270,11 +216,6 @@ mobs:
         amount: 2
       - type: TELEPORT
         every: 14
-    card-drops:
-      - rank: A
-        chance: 0.5
-      - rank: B
-        chance: 1.0
   ancient_lich:
     name: '<#F87171>Древний Лич Ксарот'
     base: WITHER_SKELETON
@@ -303,13 +244,6 @@ mobs:
       - type: HEAL
         every: 10
         amount: 40.0
-    card-drops:
-      - rank: S
-        chance: 0.5
-      - rank: A
-        chance: 0.8
-      - rank: B
-        chance: 1.0
   ice_colossus:
     name: '<#F87171>Ледяной Колосс'
     base: VINDICATOR
@@ -337,11 +271,6 @@ mobs:
       - type: HEAL
         every: 12
         amount: 50.0
-    card-drops:
-      - rank: S
-        chance: 0.6
-      - rank: A
-        chance: 1.0
   void_dragon:
     name: '<#F87171>Дракон Пустоты'
     base: PHANTOM
@@ -374,10 +303,3 @@ mobs:
       - type: HEAL
         every: 14
         amount: 80.0
-    card-drops:
-      - rank: SSS
-        chance: 0.35
-      - rank: SS
-        chance: 0.5
-      - rank: S
-        chance: 1.0

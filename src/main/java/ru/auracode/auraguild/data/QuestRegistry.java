@@ -2,7 +2,6 @@ package ru.auracode.auraguild.data;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
-import ru.auracode.auraguild.model.CardRank;
 import ru.auracode.auraguild.model.QuestDef;
 
 import java.util.ArrayList;
@@ -49,10 +48,6 @@ public class QuestRegistry {
             if (rw != null) {
                 q.coins = rw.getLong("coins", 0);
                 q.xp = rw.getInt("xp", 0);
-                for (Map<?, ?> map : rw.getMapList("cards")) {
-                    q.cardRewards.add(CardRank.parse(map.get("rank") == null ? "F" : String.valueOf(map.get("rank"))));
-                }
-                q.guaranteedCards.addAll(rw.getStringList("guaranteed-cards"));
             }
             ConfigurationSection d = s.getConfigurationSection("dialog");
             if (d != null) {

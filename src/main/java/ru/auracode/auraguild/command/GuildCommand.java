@@ -1,6 +1,5 @@
 package ru.auracode.auraguild.command;
 
-import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -8,19 +7,18 @@ import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 import ru.auracode.auraguild.AuraGuild;
 import ru.auracode.auraguild.core.CardService;
-import ru.auracode.auraguild.model.Card;
 import ru.auracode.auraguild.model.CardRank;
 import ru.auracode.auraguild.model.PlayerData;
 import ru.auracode.auraguild.model.QuestDef;
+import ru.auracode.auraguild.model.RankDef;
 import ru.auracode.auraguild.util.Text;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 
 public class GuildCommand implements CommandExecutor, TabCompleter {
-    private static final List<String> SUBS = Arrays.asList("help", "menu", "cards", "card", "draw", "stats", "quests", "story", "track", "talk", "pack", "answer", "close");
+    private static final List<String> SUBS = Arrays.asList("help", "menu", "card", "stats", "quests", "story", "track", "talk", "pack", "answer", "close");
 
     private final AuraGuild plugin;
 
@@ -51,52 +49,37 @@ public class GuildCommand implements CommandExecutor, TabCompleter {
             case "menu":
                 this.plugin.getDialogService().openMain(player);
                 break;
-            case "cards":
-                this.plugin.getGuildGui().openCollection(player, 0);
+            case "card":
+                this.plugin.getGuildGui().openCard(player);
                 break;
-            case "card": {
-                if (args.length < 2) {
-                    player.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Укажите id карты: <#38BDF8>/guild card goblin_scout"));
-                    break;
-                }
-                Card card = this.plugin.getCardRegistry().get(args[1]);
-                if (card == null) {
-                    player.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Карта <#38BDF8>" + args[1] + " <#CBD5E1>не найдена."));
-                    break;
-                }
-                this.plugin.getCardService().describeCard(player, card);
-                break;
-            }
-            case "draw": {
-                int requested = 1;
-                if (args.length >= 2) {
-                    try {
-                        requested = Integer.parseInt(args[1]);
-                    } catch (NumberFormatException e) {
-                        requested = 1;
-                    }
-                }
-                this.plugin.getCardService().draw(player, requested);
-                break;
-            }
             case "stats": {
-                CardService.Stats s = this.plugin.getCardService().stats(data);
-                CardRank rank = this.plugin.getCardService().adventurerRank(data);
+                CardService cs = this.plugin.getCardService();
+                CardService.Stats s = cs.stats(data);
+                CardRank rank = cs.rank(data);
+                RankDef def = cs.def(data);
+                RankDef next = this.plugin.getRankRegistry().next(rank);
                 player.sendMessage(Text.parse("<#64748B>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
-                player.sendMessage(Text.parse("<#FBBF24>Гильдия авантюристов <#64748B>· <#CBD5E1>профиль <#FBBF24>" + player.getName()));
-                player.sendMessage(Text.parse(" <#CBD5E1>Ранг авантюриста: " + rank.display() + "   <#CBD5E1>Сила коллекции: <#FBBF24>" + this.plugin.getCardService().power(data)));
-                player.sendMessage(Text.parse(" <#FBBF24>Монеты: <#CBD5E1>" + data.getCoins() + "   <#38BDF8>Опыт гильдии: <#CBD5E1>" + data.getGuildXp()));
-                player.sendMessage(Text.parse(" <#CBD5E1>Карты: <#FBBF24>" + this.plugin.getCardService().uniqueCount(data) + " <#CBD5E1>уникальных / <#FBBF24>" + this.plugin.getCardService().totalCount(data) + " <#CBD5E1>всего"));
-                player.sendMessage(Text.parse(" <#F87171>⚔ " + s.attack() + "   <#38BDF8>⛨ " + s.defense() + "   <#4ADE80>☀ " + s.luck()));
-                player.sendMessage(Text.parse(" <#64748B>Бонусы: <#CBD5E1>+" + String.format("%.1f", this.plugin.getCardService().bonusAttack(data)) + " урона, <#CBD5E1>-"
-                        + String.format("%.1f", this.plugin.getCardService().damageReduction(data) * 100.0) + "% получаемого урона, <#CBD5E1>x"
-                        + String.format("%.2f", this.plugin.getCardService().luckMultiplier(data)) + " удачи"));
+                player.sendMessage(Text.parse("<#FBBF24>Карта авантюриста <#64748B>· <#CBD5E1>владелец <#FBBF24>" + player.getName()));
+                player.sendMessage(Text.parse(" <#CBD5E1>Ранг: " + rank.display() + " <#CBD5E1>" + def.title + "   <#CBD5E1>Уровень карты: <#FBBF24>" + data.getCardLevel()));
+                player.sendMessage(Text.parse(" <#CBD5E1>Опыт: <#38BDF8>" + data.getCardXp() + "/" + cs.xpNeeded(data) + " <#64748B>" + CardService.bar(cs.progress(data))));
+                player.sendMessage(Text.parse(" <#F87171>⚔ Атака: <#CBD5E1>" + s.attack() + "   <#38BDF8>⛨ Защита: <#CBD5E1>" + s.defense()
+                        + "   <#4ADE80>☀ Удача: <#CBD5E1>" + s.luck() + "   <#FBBF24>✦ Сила: <#CBD5E1>" + cs.power(data)));
+                player.sendMessage(Text.parse(" <#64748B>Бонусы: <#CBD5E1>+" + String.format("%.2f", cs.bonusAttack(data)) + " урона, <#CBD5E1>-"
+                        + String.format("%.1f", cs.damageReduction(data) * 100.0) + "% получаемого урона, <#CBD5E1>x"
+                        + String.format("%.2f", cs.luckMultiplier(data)) + " к награде"));
+                if (next != null) {
+                    player.sendMessage(Text.parse(" <#64748B>Следующий ранг: " + next.rank.display() + " <#CBD5E1>" + next.title + " <#64748B>(через " + Math.max(0, next.level - data.getCardLevel()) + " ур.)"));
+                } else {
+                    player.sendMessage(Text.parse(" <#FBBF24>Достигнут высший ранг гильдии!"));
+                }
                 player.sendMessage(Text.parse("<#64748B>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
                 break;
             }
             case "quests":
+                this.plugin.getDialogService().openQuests(player);
+                break;
             case "story":
-                this.plugin.getDialogService().handle(player, sub.equals("story") ? "story" : "quests");
+                this.plugin.getDialogService().openStory(player);
                 break;
             case "track": {
                 if (args.length < 2) {
@@ -147,11 +130,21 @@ public class GuildCommand implements CommandExecutor, TabCompleter {
                 break;
             }
             case "answer": {
-                String key = args.length >= 2 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "main";
-                this.plugin.getDialogService().handle(player, key);
+                if (args.length < 2) {
+                    player.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Укажите номер ответа: <#38BDF8>/guild answer 1"));
+                    break;
+                }
+                int idx;
+                try {
+                    idx = Integer.parseInt(args[1]) - 1;
+                } catch (NumberFormatException e) {
+                    idx = -1;
+                }
+                this.plugin.getDialogService().choose(player, idx);
                 break;
             }
             case "close":
+                this.plugin.getDialogService().close(player);
                 player.closeInventory();
                 player.sendMessage(Text.parse("<#64748B>Диалог закрыт."));
                 break;
@@ -165,16 +158,16 @@ public class GuildCommand implements CommandExecutor, TabCompleter {
     private void help(Player player) {
         player.sendMessage(Text.parse("<#64748B>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
         player.sendMessage(Text.parse("<#FBBF24>Гильдия авантюристов <#64748B>— <#CBD5E1>команды"));
-        player.sendMessage(Text.parse(" <#38BDF8>/guild <#64748B>— <#CBD5E1>открыть диалог с мастером гильдии"));
-        player.sendMessage(Text.parse(" <#38BDF8>/guild cards <#64748B>— <#CBD5E1>коллекция карт"));
-        player.sendMessage(Text.parse(" <#38BDF8>/guild card <id> <#64748B>— <#CBD5E1>описание карты"));
-        player.sendMessage(Text.parse(" <#38BDF8>/guild draw [1|10] <#64748B>— <#CBD5E1>призыв карт за монеты"));
-        player.sendMessage(Text.parse(" <#38BDF8>/guild quests <#64748B>— <#CBD5E1>задания и прогресс"));
+        player.sendMessage(Text.parse(" <#38BDF8>/guild <#64748B>— <#CBD5E1>диалог с мастером гильдии (Shift / F — далее, 1–9 — ответ)"));
+        player.sendMessage(Text.parse(" <#38BDF8>/guild card <#64748B>— <#CBD5E1>личная карта авантюриста"));
+        player.sendMessage(Text.parse(" <#38BDF8>/guild stats <#64748B>— <#CBD5E1>характеристики и ранг карты"));
+        player.sendMessage(Text.parse(" <#38BDF8>/guild quests <#64748B>— <#CBD5E1>задания гильдии в диалоге"));
         player.sendMessage(Text.parse(" <#38BDF8>/guild story <#64748B>— <#CBD5E1>сюжетное задание"));
         player.sendMessage(Text.parse(" <#38BDF8>/guild track <id> <#64748B>— <#CBD5E1>отслеживать задание в actionbar"));
-        player.sendMessage(Text.parse(" <#38BDF8>/guild stats <#64748B>— <#CBD5E1>профиль авантюриста"));
         player.sendMessage(Text.parse(" <#38BDF8>/guild talk <#64748B>— <#CBD5E1>поговорить с мастером"));
         player.sendMessage(Text.parse(" <#38BDF8>/guild pack [toggle] <#64748B>— <#CBD5E1>ресурспак"));
+        player.sendMessage(Text.parse(" <#38BDF8>/guild answer <номер> <#64748B>— <#CBD5E1>выбрать ответ в диалоге"));
+        player.sendMessage(Text.parse(" <#38BDF8>/guild close <#64748B>— <#CBD5E1>закрыть диалог и меню"));
         player.sendMessage(Text.parse("<#64748B>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
     }
 
@@ -191,15 +184,6 @@ public class GuildCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2) {
             String sub = args[0].toLowerCase();
-            if (sub.equals("card")) {
-                List<String> out = new ArrayList<>();
-                for (String id : this.plugin.getCardRegistry().ids()) {
-                    if (id.startsWith(args[1].toLowerCase())) {
-                        out.add(id);
-                    }
-                }
-                return out;
-            }
             if (sub.equals("track")) {
                 List<String> out = new ArrayList<>();
                 for (String id : this.plugin.getQuestRegistry().ids()) {
@@ -209,14 +193,11 @@ public class GuildCommand implements CommandExecutor, TabCompleter {
                 }
                 return out;
             }
-            if (sub.equals("draw")) {
-                return Arrays.asList("1", "10");
-            }
             if (sub.equals("pack")) {
                 return Arrays.asList("toggle");
             }
             if (sub.equals("answer")) {
-                return Arrays.asList("main", "quests", "story", "draw", "stats", "cards", "rumor", "list:story", "list:daily", "list:bounty", "list:active");
+                return Arrays.asList("1", "2", "3", "4");
             }
         }
         return new ArrayList<>();

@@ -2,7 +2,6 @@ package ru.auracode.auraguild.data;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
-import ru.auracode.auraguild.model.CardRank;
 import ru.auracode.auraguild.model.MobDef;
 
 import java.util.ArrayList;
@@ -62,12 +61,6 @@ public class MobRegistry {
                     a.heal = dbl(map.get("amount"), 10.0);
                 }
                 m.abilities.add(a);
-            }
-            for (Map<?, ?> map : s.getMapList("card-drops")) {
-                MobDef.CardDrop d = new MobDef.CardDrop();
-                d.rank = CardRank.parse(map.get("rank") == null ? "F" : String.valueOf(map.get("rank")));
-                d.chance = dbl(map.get("chance"), 0.05);
-                m.cardDrops.add(d);
             }
             this.mobs.put(id, m);
         }

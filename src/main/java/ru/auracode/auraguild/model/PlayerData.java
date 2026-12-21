@@ -21,8 +21,9 @@ public final class PlayerData {
     private final UUID uuid;
     private String name;
     private long coins;
-    private int guildXp;
-    private final Map<String, Integer> cards = new LinkedHashMap<>();
+    private CardRank rank = CardRank.F;
+    private int cardLevel = 1;
+    private long cardXp;
     private final Map<String, QuestProgress> active = new LinkedHashMap<>();
     private final Map<String, Long> completed = new LinkedHashMap<>();
     private String tracked;
@@ -56,20 +57,32 @@ public final class PlayerData {
         this.coins = Math.max(0, this.coins + amount);
     }
 
-    public int getGuildXp() {
-        return this.guildXp;
+    public CardRank getRank() {
+        return this.rank == null ? CardRank.F : this.rank;
     }
 
-    public void setGuildXp(int guildXp) {
-        this.guildXp = Math.max(0, guildXp);
+    public void setRank(CardRank rank) {
+        this.rank = rank == null ? CardRank.F : rank;
     }
 
-    public void addGuildXp(int xp) {
-        this.guildXp = Math.max(0, this.guildXp + xp);
+    public int getCardLevel() {
+        return Math.max(1, this.cardLevel);
     }
 
-    public Map<String, Integer> getCards() {
-        return this.cards;
+    public void setCardLevel(int cardLevel) {
+        this.cardLevel = Math.max(1, cardLevel);
+    }
+
+    public long getCardXp() {
+        return Math.max(0, this.cardXp);
+    }
+
+    public void setCardXp(long cardXp) {
+        this.cardXp = Math.max(0, cardXp);
+    }
+
+    public void addCardXp(long amount) {
+        this.cardXp = Math.max(0, this.cardXp + amount);
     }
 
     public Map<String, QuestProgress> getActive() {

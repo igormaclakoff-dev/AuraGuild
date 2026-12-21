@@ -7,10 +7,10 @@ import ru.auracode.auraguild.command.GuildAdminCommand;
 import ru.auracode.auraguild.command.GuildCommand;
 import ru.auracode.auraguild.core.CardService;
 import ru.auracode.auraguild.core.QuestService;
-import ru.auracode.auraguild.data.CardRegistry;
 import ru.auracode.auraguild.data.MobRegistry;
 import ru.auracode.auraguild.data.PlayerDataStore;
 import ru.auracode.auraguild.data.QuestRegistry;
+import ru.auracode.auraguild.data.RankRegistry;
 import ru.auracode.auraguild.dialog.DialogService;
 import ru.auracode.auraguild.gui.GuildGui;
 import ru.auracode.auraguild.listeners.CombatListener;
@@ -24,7 +24,7 @@ import java.io.File;
 
 public final class AuraGuild extends JavaPlugin {
     private Messages messages;
-    private CardRegistry cardRegistry;
+    private RankRegistry rankRegistry;
     private QuestRegistry questRegistry;
     private MobRegistry mobRegistry;
     private PlayerDataStore playerDataStore;
@@ -40,7 +40,7 @@ public final class AuraGuild extends JavaPlugin {
     public void onEnable() {
         this.saveDefaultConfig();
         this.messages = new Messages(this);
-        this.cardRegistry = new CardRegistry();
+        this.rankRegistry = new RankRegistry();
         this.questRegistry = new QuestRegistry();
         this.mobRegistry = new MobRegistry();
         this.playerDataStore = new PlayerDataStore(this);
@@ -60,13 +60,17 @@ public final class AuraGuild extends JavaPlugin {
         this.npcService.load();
         this.mobService.start();
         this.questService.startHudTask();
-        this.getLogger().info("AuraGuild включён: карт " + this.cardRegistry.all().size()
+        this.dialogService.start();
+        this.getLogger().info("AuraGuild включён: рангов " + this.rankRegistry.all().size()
                 + ", квестов " + this.questRegistry.all().size()
                 + ", мобов " + this.mobRegistry.all().size() + ".");
     }
 
     @Override
     public void onDisable() {
+        if (this.dialogService != null) {
+            this.dialogService.stop();
+        }
         if (this.questService != null) {
             this.questService.stopHudTask();
         }
@@ -86,7 +90,7 @@ public final class AuraGuild extends JavaPlugin {
     }
 
     private void loadContent() {
-        this.cardRegistry.load(this.content("cards.yml"));
+        this.rankRegistry.load(this.content("cards.yml"));
         this.questRegistry.load(this.content("quests.yml"));
         this.mobRegistry.load(this.content("mobs.yml"));
     }
@@ -137,8 +141,8 @@ public final class AuraGuild extends JavaPlugin {
         return this.messages;
     }
 
-    public CardRegistry getCardRegistry() {
-        return this.cardRegistry;
+    public RankRegistry getRankRegistry() {
+        return this.rankRegistry;
     }
 
     public QuestRegistry getQuestRegistry() {

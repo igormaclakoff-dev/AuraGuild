@@ -29,8 +29,6 @@ import org.bukkit.util.Vector;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import ru.auracode.auraguild.AuraGuild;
-import ru.auracode.auraguild.model.Card;
-import ru.auracode.auraguild.model.CardRank;
 import ru.auracode.auraguild.model.MobDef;
 import ru.auracode.auraguild.model.PlayerData;
 import ru.auracode.auraguild.util.Text;
@@ -397,18 +395,9 @@ public class MobService {
             if (coins > 0) {
                 data.addCoins(coins);
             }
+            killer.sendMessage(Text.parse("<#4ADE80>✔ <#CBD5E1>Побеждён " + def.name + " <#64748B>· <#FBBF24>+" + coins + " монет <#64748B>· <#38BDF8>+" + def.xp + " опыта карты"));
             if (def.xp > 0) {
-                data.addGuildXp(def.xp);
-            }
-            killer.sendMessage(Text.parse("<#4ADE80>✔ <#CBD5E1>Побеждён " + def.name + " <#64748B>· <#FBBF24>+" + coins + " монет <#64748B>· <#38BDF8>+" + def.xp + " опыта"));
-            for (MobDef.CardDrop drop : def.cardDrops) {
-                double chance = Math.min(1.0, Math.max(0.0, drop.chance * luck));
-                if (ThreadLocalRandom.current().nextDouble() <= chance) {
-                    Card card = this.plugin.getCardService().grantRandom(killer, drop.rank);
-                    if (card != null) {
-                        killer.sendMessage(Text.parse(" <#FBBF24>✦ Добыча: " + card.getRank().display() + " <#CBD5E1>" + card.getName()));
-                    }
-                }
+                this.plugin.getCardService().addXp(killer, def.xp);
             }
             if (boss) {
                 Bukkit.broadcast(Text.parse("<#F87171>☠ <#CBD5E1>Босс " + def.name + " <#CBD5E1>пал от руки <#FBBF24>" + killer.getName() + "<#CBD5E1>!"));

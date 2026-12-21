@@ -4,6 +4,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import ru.auracode.auraguild.AuraGuild;
+import ru.auracode.auraguild.model.CardRank;
 import ru.auracode.auraguild.model.PlayerData;
 
 import java.io.File;
@@ -45,13 +46,9 @@ public class PlayerDataStore {
             }
             PlayerData data = new PlayerData(uuid, s.getString("name", "Player"));
             data.setCoins(s.getLong("coins", this.plugin.getConfig().getLong("guild.start-coins", 250)));
-            data.setGuildXp(s.getInt("xp", 0));
-            ConfigurationSection cards = s.getConfigurationSection("cards");
-            if (cards != null) {
-                for (String cardId : cards.getKeys(false)) {
-                    data.getCards().put(cardId, cards.getInt(cardId));
-                }
-            }
+            data.setRank(CardRank.parse(s.getString("card.rank", "F")));
+            data.setCardLevel(s.getInt("card.level", 1));
+            data.setCardXp(s.getLong("card.xp", 0));
             ConfigurationSection active = s.getConfigurationSection("active");
             if (active != null) {
                 for (String questId : active.getKeys(false)) {
@@ -109,10 +106,9 @@ public class PlayerDataStore {
             String base = "players." + data.getUuid() + ".";
             yaml.set(base + "name", data.getName());
             yaml.set(base + "coins", data.getCoins());
-            yaml.set(base + "xp", data.getGuildXp());
-            for (Map.Entry<String, Integer> e : data.getCards().entrySet()) {
-                yaml.set(base + "cards." + e.getKey(), e.getValue());
-            }
+            yaml.set(base + "card.rank", data.getRank().label());
+            yaml.set(base + "card.level", data.getCardLevel());
+            yaml.set(base + "card.xp", data.getCardXp());
             for (Map.Entry<String, PlayerData.QuestProgress> e : data.getActive().entrySet()) {
                 String qp = base + "active." + e.getKey() + ".";
                 yaml.set(qp + "started", e.getValue().startedAt);

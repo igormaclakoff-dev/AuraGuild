@@ -88,7 +88,7 @@ public class ResourcePackService implements Listener {
         try {
             System.setProperty("java.awt.headless", "true");
             ResourcePackGenerator.generatePack(this.packDir, this.zipFile,
-                    this.plugin.getCardRegistry().all(), this.plugin.getMobRegistry().all());
+                    this.plugin.getRankRegistry(), this.plugin.getMobRegistry().all());
             byte[] bytes = Files.readAllBytes(this.zipFile.toPath());
             this.zipBytes = bytes;
             this.sha1 = MessageDigest.getInstance("SHA-1").digest(bytes);

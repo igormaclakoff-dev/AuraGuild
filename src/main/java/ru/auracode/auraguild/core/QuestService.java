@@ -1,11 +1,10 @@
 package ru.auracode.auraguild.core;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 import ru.auracode.auraguild.AuraGuild;
-import ru.auracode.auraguild.model.Card;
-import ru.auracode.auraguild.model.CardRank;
 import ru.auracode.auraguild.model.MobDef;
 import ru.auracode.auraguild.model.PlayerData;
 import ru.auracode.auraguild.model.QuestDef;
@@ -13,7 +12,6 @@ import ru.auracode.auraguild.util.Text;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 public class QuestService {
     private final AuraGuild plugin;
@@ -24,13 +22,11 @@ public class QuestService {
     }
 
     public void startHudTask() {
-        int interval = Math.max(10, this.plugin.getConfig().getInt("guild.quests.hud-interval-ticks", 20));
+        this.stopHudTask();
+        int interval = Math.max(5, this.plugin.getConfig().getInt("guild.quests.hud-interval-ticks", 20));
         this.hudTask = Bukkit.getScheduler().runTaskTimer(this.plugin, () -> {
-            if (!this.plugin.getConfig().getBoolean("guild.quests.actionbar-hud", true)) {
-                return;
-            }
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                this.sendHud(online);
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                this.sendHud(p);
             }
         }, interval, interval);
     }
@@ -44,291 +40,271 @@ public class QuestService {
 
     public QuestDef currentStory(PlayerData data) {
         for (QuestDef q : this.plugin.getQuestRegistry().story()) {
-            if (!data.getCompleted().containsKey(q.id)) {
-                return q;
+            if (data.getCompleted().containsKey(q.id)) {
+                continue;
             }
+            if (q.requires != null && !q.requires.isBlank() && !data.getCompleted().containsKey(q.requires)) {
+                continue;
+            }
+            return q;
         }
         return null;
     }
 
     public long cooldownRemaining(PlayerData data, QuestDef q) {
-        Long last = data.getCompleted().get(q.id);
-        if (last == null || q.cooldownSeconds <= 0) {
+        if (q == null || q.cooldownSeconds <= 0) {
             return 0;
         }
-        long remain = q.cooldownSeconds * 1000L - (System.currentTimeMillis() - last);
-        return Math.max(0, remain);
+        Long done = data.getCompleted().get(q.id);
+        if (done == null) {
+            return 0;
+        }
+        long ready = done + q.cooldownSeconds * 1000L;
+        return Math.max(0, ready - System.currentTimeMillis());
     }
 
     public boolean isAvailable(PlayerData data, QuestDef q) {
-        if (q == null || data.getActive().containsKey(q.id)) {
-            return false;
-        }
-        if (q.isStory()) {
-            if (data.getCompleted().containsKey(q.id)) {
-                return false;
-            }
-            return q.requires == null || q.requires.isBlank() || data.getCompleted().containsKey(q.requires);
-        }
-        return this.cooldownRemaining(data, q) <= 0;
-    }
-
-    public boolean accept(Player player, QuestDef q) {
-        PlayerData data = this.plugin.getPlayerDataStore().get(player);
         if (q == null) {
             return false;
         }
         if (data.getActive().containsKey(q.id)) {
-            player.sendMessage(Text.parse("<#FBBF24>› <#CBD5E1>Задание «" + q.title + "» уже взято."));
             return false;
         }
+        if (q.requires != null && !q.requires.isBlank() && !data.getCompleted().containsKey(q.requires)) {
+            return false;
+        }
+        if (this.cooldownRemaining(data, q) > 0) {
+            return false;
+        }
+        if (q.isStory()) {
+            return this.currentStory(data) == q;
+        }
+        return true;
+    }
+
+    public boolean accept(Player player, QuestDef q) {
+        if (player == null || q == null) {
+            return false;
+        }
+        PlayerData data = this.plugin.getPlayerDataStore().get(player);
         if (!this.isAvailable(data, q)) {
-            player.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Задание «" + q.title + "» сейчас недоступно."));
             return false;
         }
-        int max = this.plugin.getConfig().getInt("guild.quests.max-active", 6);
+        int max = Math.max(1, this.plugin.getConfig().getInt("guild.quests.max-active", 6));
         if (data.getActive().size() >= max) {
-            player.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Достигнут лимит активных заданий: <#FBBF24>" + max + "<#CBD5E1>."));
+            player.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Достигнут лимит активных заданий (<#FBBF24>" + max + "<#CBD5E1>). Сдай что-нибудь или откажись от задания."));
             return false;
         }
         data.getActive().put(q.id, new PlayerData.QuestProgress());
-        if (data.getTracked() == null || !data.getActive().containsKey(data.getTracked())) {
+        if (data.getTracked() == null) {
             data.setTracked(q.id);
         }
         this.plugin.getPlayerDataStore().save();
-        player.sendMessage(Text.parse("<#4ADE80>› <#CBD5E1>Задание взято: " + q.title + " <#64748B>— <#CBD5E1>" + q.description));
+        player.sendMessage(Text.parse("<#4ADE80>✔ <#CBD5E1>Задание взято: " + q.title));
+        player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.8f, 1.1f);
         this.sendHud(player);
         return true;
     }
 
-    public int current(Player player, PlayerData data, QuestDef q, int idx) {
-        QuestDef.Objective o = q.objectives.get(idx);
-        if (o.type == QuestDef.ObjectiveType.OWN_CARD) {
-            int count = 0;
-            if (o.target.startsWith("rank:")) {
-                CardRank min = CardRank.parse(o.target.substring(5));
-                for (Map.Entry<String, Integer> e : data.getCards().entrySet()) {
-                    Card card = this.plugin.getCardRegistry().get(e.getKey());
-                    if (card != null && card.getRank().atLeast(min)) {
-                        count += Math.max(0, e.getValue());
-                    }
-                }
-            } else {
-                count = data.getCards().getOrDefault(o.target, 0);
-            }
-            return Math.min(o.amount, count);
+    public int current(PlayerData data, QuestDef q, int index) {
+        if (data == null || q == null || index < 0 || index >= q.objectives.size()) {
+            return 0;
         }
         PlayerData.QuestProgress qp = data.getActive().get(q.id);
         if (qp == null) {
             return 0;
         }
-        return Math.min(o.amount, qp.progress.getOrDefault(idx, 0));
+        return Math.min(q.objectives.get(index).amount, qp.progress.getOrDefault(index, 0));
+    }
+
+    public int current(Player player, PlayerData data, QuestDef q, int index) {
+        return this.current(data, q, index);
     }
 
     public boolean isComplete(Player player, PlayerData data, QuestDef q) {
+        if (q == null || data == null || !data.getActive().containsKey(q.id)) {
+            return false;
+        }
         for (int i = 0; i < q.objectives.size(); i++) {
-            if (this.current(player, data, q, i) < q.objectives.get(i).amount) {
+            if (this.current(data, q, i) < q.objectives.get(i).amount) {
                 return false;
             }
         }
         return true;
     }
 
-    public void progressKill(Player killer, String mobId, boolean boss) {
-        if (killer == null) {
-            return;
+    public boolean isComplete(QuestDef q, PlayerData data) {
+        if (q == null || data == null || !data.getActive().containsKey(q.id)) {
+            return false;
         }
-        PlayerData data = this.plugin.getPlayerDataStore().get(killer);
-        boolean changed = false;
-        for (Map.Entry<String, PlayerData.QuestProgress> entry : new ArrayList<>(data.getActive().entrySet())) {
-            QuestDef q = this.plugin.getQuestRegistry().get(entry.getKey());
-            if (q == null) {
-                continue;
-            }
-            boolean wasComplete = this.isComplete(killer, data, q);
-            for (int i = 0; i < q.objectives.size(); i++) {
-                QuestDef.Objective o = q.objectives.get(i);
-                boolean match = false;
-                if (o.type == QuestDef.ObjectiveType.KILL_MOB) {
-                    match = o.target.equalsIgnoreCase(mobId);
-                } else if (o.type == QuestDef.ObjectiveType.KILL_BOSS) {
-                    match = boss && o.target.equalsIgnoreCase(mobId);
-                } else if (o.type == QuestDef.ObjectiveType.KILL_ANY) {
-                    match = "any".equalsIgnoreCase(o.target)
-                            || ("boss".equalsIgnoreCase(o.target) && boss)
-                            || ("mob".equalsIgnoreCase(o.target) && !boss);
-                }
-                if (match) {
-                    int cur = entry.getValue().progress.getOrDefault(i, 0);
-                    if (cur < o.amount) {
-                        entry.getValue().progress.put(i, cur + 1);
-                        changed = true;
-                    }
-                }
-            }
-            if (!wasComplete && this.isComplete(killer, data, q)) {
-                killer.sendMessage(Text.parse("<#4ADE80>✔ <#CBD5E1>Все цели задания " + q.title + " выполнены! <#64748B>Сдайте его мастеру гильдии."));
+        for (int i = 0; i < q.objectives.size(); i++) {
+            if (this.current(data, q, i) < q.objectives.get(i).amount) {
+                return false;
             }
         }
-        if (changed) {
-            this.plugin.getPlayerDataStore().save();
-            this.sendHud(killer);
-        }
+        return true;
     }
 
-    public void onCardDrawn(Player player, Card card) {
-        if (player == null || card == null) {
+    public void progressKill(Player player, String mobId, boolean boss) {
+        if (player == null || mobId == null) {
             return;
         }
         PlayerData data = this.plugin.getPlayerDataStore().get(player);
         boolean changed = false;
-        for (Map.Entry<String, PlayerData.QuestProgress> entry : new ArrayList<>(data.getActive().entrySet())) {
-            QuestDef q = this.plugin.getQuestRegistry().get(entry.getKey());
+        for (String id : new ArrayList<>(data.getActive().keySet())) {
+            QuestDef q = this.plugin.getQuestRegistry().get(id);
             if (q == null) {
                 continue;
             }
-            boolean wasComplete = this.isComplete(player, data, q);
+            PlayerData.QuestProgress qp = data.getActive().get(id);
+            if (qp == null) {
+                continue;
+            }
+            boolean wasDone = this.isComplete(player, data, q);
             for (int i = 0; i < q.objectives.size(); i++) {
-                QuestDef.Objective o = q.objectives.get(i);
-                if (o.type != QuestDef.ObjectiveType.DRAW_CARD) {
+                QuestDef.Objective obj = q.objectives.get(i);
+                boolean match = switch (obj.type) {
+                    case KILL_MOB -> obj.target.equalsIgnoreCase(mobId);
+                    case KILL_BOSS -> boss && (obj.target.equalsIgnoreCase(mobId) || obj.target.equalsIgnoreCase("boss") || obj.target.equalsIgnoreCase("any"));
+                    case KILL_ANY -> "boss".equalsIgnoreCase(obj.target) ? boss
+                            : ("any".equalsIgnoreCase(obj.target) || obj.target.isBlank() || obj.target.equalsIgnoreCase(mobId));
+                };
+                if (!match) {
                     continue;
                 }
-                boolean match = "any".equalsIgnoreCase(o.target);
-                if (!match && o.target.startsWith("rank:")) {
-                    CardRank min = CardRank.parse(o.target.substring(5));
-                    match = card.getRank().atLeast(min);
-                }
-                if (match) {
-                    int cur = entry.getValue().progress.getOrDefault(i, 0);
-                    if (cur < o.amount) {
-                        entry.getValue().progress.put(i, cur + 1);
-                        changed = true;
-                    }
+                int cur = qp.progress.getOrDefault(i, 0);
+                if (cur < obj.amount) {
+                    qp.progress.put(i, cur + 1);
+                    changed = true;
                 }
             }
-            if (!wasComplete && this.isComplete(player, data, q)) {
-                player.sendMessage(Text.parse("<#4ADE80>✔ <#CBD5E1>Все цели задания " + q.title + " выполнены! <#64748B>Сдайте его мастеру гильдии."));
+            if (!wasDone && this.isComplete(player, data, q)) {
+                player.sendMessage(Text.parse("<#4ADE80>✔ <#CBD5E1>Задание выполнено: " + q.title + " <#64748B>— вернись к мастеру гильдии!"));
+                player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.9f, 1.2f);
             }
         }
         if (changed) {
             this.plugin.getPlayerDataStore().save();
-            this.sendHud(player);
         }
+        this.sendHud(player);
     }
 
     public boolean turnIn(Player player, QuestDef q) {
+        if (player == null || q == null) {
+            return false;
+        }
         PlayerData data = this.plugin.getPlayerDataStore().get(player);
-        if (q == null || !data.getActive().containsKey(q.id)) {
+        if (!data.getActive().containsKey(q.id)) {
             player.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Это задание не взято."));
             return false;
         }
         if (!this.isComplete(player, data, q)) {
-            player.sendMessage(Text.parse("<#FBBF24>› <#CBD5E1>Задание ещё не выполнено."));
+            player.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Задание ещё не выполнено."));
             return false;
         }
         data.getActive().remove(q.id);
         data.getCompleted().put(q.id, System.currentTimeMillis());
         if (q.id.equals(data.getTracked())) {
-            data.setTracked(data.getActive().isEmpty() ? null : data.getActive().keySet().iterator().next());
+            data.setTracked(null);
         }
         double luck = this.plugin.getCardService().luckMultiplier(data);
-        long coins = Math.round(q.coins * luck);
+        long coins = Math.max(0, Math.round(q.coins * luck));
         data.addCoins(coins);
-        data.addGuildXp(q.xp);
-        player.sendMessage(Text.parse("<#64748B>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
-        player.sendMessage(Text.parse("<#4ADE80>✔ <#CBD5E1>Задание сдано: " + q.title));
-        player.sendMessage(Text.parse(" <#FBBF24>+ " + coins + " монет   <#38BDF8>+ " + q.xp + " опыта гильдии"));
-        for (CardRank rank : q.cardRewards) {
-            Card card = this.plugin.getCardService().grantRandom(player, rank);
-            if (card != null) {
-                player.sendMessage(Text.parse(" <#FBBF24>✦ Награда-карта: " + card.getRank().display() + " " + card.getName()));
-            }
-        }
-        for (String cardId : q.guaranteedCards) {
-            Card card = this.plugin.getCardService().grant(player, cardId);
-            if (card != null) {
-                player.sendMessage(Text.parse(" <#FBBF24>✦ Гарантированная карта: " + card.getRank().display() + " " + card.getName()));
-            }
-        }
-        player.sendMessage(Text.parse("<#64748B>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
         this.plugin.getPlayerDataStore().save();
+        player.sendMessage(Text.parse("<#64748B>━━━ <#FBBF24>Задание сдано <#64748B>━━━"));
+        player.sendMessage(Text.parse(" " + q.title));
+        player.sendMessage(Text.parse(" <#CBD5E1>Награда: <#FBBF24>+" + coins + " монет <#64748B>· <#38BDF8>+" + q.xp + " опыта карты"));
+        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.1f);
+        if (q.xp > 0) {
+            this.plugin.getCardService().addXp(player, q.xp);
+        }
         this.sendHud(player);
         return true;
     }
 
-    public String objectiveName(QuestDef.Objective o) {
-        switch (o.type) {
-            case KILL_MOB, KILL_BOSS: {
-                MobDef mob = this.plugin.getMobRegistry().get(o.target);
-                return mob == null ? o.target : mob.name;
+    public String objectiveName(QuestDef q) {
+        if (q == null) {
+            return "Цель";
+        }
+        List<String> parts = new ArrayList<>();
+        for (int i = 0; i < q.objectives.size(); i++) {
+            QuestDef.Objective obj = q.objectives.get(i);
+            String target;
+            switch (obj.type) {
+                case KILL_BOSS -> target = "Босс: " + this.mobName(obj.target);
+                case KILL_ANY -> target = "boss".equalsIgnoreCase(obj.target) || "any".equalsIgnoreCase(obj.target) || obj.target.isBlank()
+                        ? "Любой босс" : "Убить: " + this.mobName(obj.target);
+                default -> target = "Убить: " + this.mobName(obj.target);
             }
-            case KILL_ANY: {
-                if ("boss".equalsIgnoreCase(o.target)) {
-                    return "Побеждённые боссы";
-                }
-                return "Побеждённые монстры";
-            }
-            case OWN_CARD: {
-                if (o.target.startsWith("rank:")) {
-                    return "Карты ранга " + CardRank.parse(o.target.substring(5)).display() + " <#CBD5E1>и выше";
-                }
-                Card card = this.plugin.getCardRegistry().get(o.target);
-                return "Карта " + (card == null ? o.target : card.getName());
-            }
-            case DRAW_CARD: {
-                if (o.target.startsWith("rank:")) {
-                    return "Призыв карт ранга " + CardRank.parse(o.target.substring(5)).display() + " <#CBD5E1>и выше";
-                }
-                return "Призыв карт";
-            }
-            default:
-                return "Цель";
+            parts.add(target);
+        }
+        return String.join(", ", parts);
+    }
+
+    private String mobName(String id) {
+        MobDef def = this.plugin.getMobRegistry().get(id);
+        return def == null ? id : def.name;
+    }
+
+    public void progressKill(Player player, MobDef def) {
+        if (def != null) {
+            this.progressKill(player, def.id, def.boss);
         }
     }
 
     public List<String> progressLines(Player player, PlayerData data, QuestDef q) {
         List<String> lines = new ArrayList<>();
+        if (q == null) {
+            return lines;
+        }
         for (int i = 0; i < q.objectives.size(); i++) {
-            QuestDef.Objective o = q.objectives.get(i);
-            int cur = this.current(player, data, q, i);
-            String color = cur >= o.amount ? "#4ADE80>✔ " : "#CBD5E1>• ";
-            lines.add("<" + color + this.objectiveName(o) + " <#64748B>— <#CBD5E1>" + cur + "/" + o.amount);
+            QuestDef.Objective obj = q.objectives.get(i);
+            int cur = this.current(data, q, i);
+            boolean done = cur >= obj.amount;
+            String target = switch (obj.type) {
+                case KILL_BOSS -> "Босс: " + this.mobName(obj.target);
+                case KILL_ANY -> "boss".equalsIgnoreCase(obj.target) || "any".equalsIgnoreCase(obj.target) || obj.target.isBlank()
+                        ? "Любой босс" : "Убить: " + this.mobName(obj.target);
+                default -> "Убить: " + this.mobName(obj.target);
+            };
+            lines.add((done ? "<#4ADE80>✔ " : "<#64748B>• ") + "<#CBD5E1>" + target + ": "
+                    + (done ? "<#4ADE80>" : "<#FBBF24>") + cur + "<#64748B>/" + obj.amount);
         }
         return lines;
     }
 
     public void sendHud(Player player) {
-        if (!this.plugin.getConfig().getBoolean("guild.quests.actionbar-hud", true)) {
+        if (player == null || !player.isOnline() || !this.plugin.getConfig().getBoolean("guild.quests.actionbar-hud", true)) {
             return;
         }
         PlayerData data = this.plugin.getPlayerDataStore().get(player);
-        String tracked = data.getTracked();
-        if (tracked == null || !data.getActive().containsKey(tracked)) {
-            return;
+        QuestDef q = null;
+        if (data.getTracked() != null && data.getActive().containsKey(data.getTracked())) {
+            q = this.plugin.getQuestRegistry().get(data.getTracked());
         }
-        QuestDef q = this.plugin.getQuestRegistry().get(tracked);
+        if (q == null && !data.getActive().isEmpty()) {
+            q = this.plugin.getQuestRegistry().get(data.getActive().keySet().iterator().next());
+        }
         if (q == null) {
             return;
         }
-        StringBuilder sb = new StringBuilder("<#FBBF24>Квест: <#CBD5E1>" + q.title + " <#64748B>» ");
+        StringBuilder sb = new StringBuilder();
+        sb.append("<#FBBF24>").append(q.title);
         for (int i = 0; i < q.objectives.size(); i++) {
-            if (i > 0) {
-                sb.append("<#64748B> · ");
-            }
-            QuestDef.Objective o = q.objectives.get(i);
-            int cur = this.current(player, data, q, i);
-            String color = cur >= o.amount ? "<#4ADE80>" : "<#CBD5E1>";
-            sb.append(color).append(this.objectiveName(o)).append(" ").append(cur).append("/").append(o.amount);
+            QuestDef.Objective obj = q.objectives.get(i);
+            int cur = this.current(data, q, i);
+            sb.append(" <#64748B>· ").append(cur >= obj.amount ? "<#4ADE80>" : "<#CBD5E1>")
+                    .append(cur).append("<#64748B>/").append(obj.amount);
         }
         player.sendActionBar(Text.parse(sb.toString()));
     }
 
-    public void resetQuest(Player target, String questId) {
-        PlayerData data = this.plugin.getPlayerDataStore().get(target);
+    public void resetQuest(Player player, String questId) {
+        PlayerData data = this.plugin.getPlayerDataStore().get(player);
         data.getActive().remove(questId);
         data.getCompleted().remove(questId);
         if (questId.equals(data.getTracked())) {
-            data.setTracked(data.getActive().isEmpty() ? null : data.getActive().keySet().iterator().next());
+            data.setTracked(null);
         }
         this.plugin.getPlayerDataStore().save();
     }
@@ -345,9 +321,7 @@ public class QuestService {
         PlayerData data = this.plugin.getPlayerDataStore().get(target);
         PlayerData.QuestProgress qp = data.getActive().computeIfAbsent(q.id, k -> new PlayerData.QuestProgress());
         for (int i = 0; i < q.objectives.size(); i++) {
-            if (q.objectives.get(i).type != QuestDef.ObjectiveType.OWN_CARD) {
-                qp.progress.put(i, q.objectives.get(i).amount);
-            }
+            qp.progress.put(i, q.objectives.get(i).amount);
         }
         return this.turnIn(target, q);
     }

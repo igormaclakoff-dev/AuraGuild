@@ -3,11 +3,15 @@ package ru.auracode.auraguild.util;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.SkullMeta;
 import ru.auracode.auraguild.AuraGuild;
-import ru.auracode.auraguild.model.Card;
+import ru.auracode.auraguild.core.CardService;
 import ru.auracode.auraguild.model.CardRank;
+import ru.auracode.auraguild.model.PlayerData;
+import ru.auracode.auraguild.model.RankDef;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,30 +20,58 @@ public final class Items {
     private Items() {
     }
 
-    public static ItemStack cardItem(AuraGuild plugin, Card card, int copies, boolean owned) {
-        ItemStack item = new ItemStack(owned ? Material.PAPER : Material.GRAY_DYE);
+    public static ItemStack cardItem(AuraGuild plugin, Player player, PlayerData data) {
+        CardRank rank = plugin.getCardService().rank(data);
+        RankDef def = plugin.getCardService().def(data);
+        CardService.Stats s = plugin.getCardService().stats(data);
+        CardRank nextRank = rank.next();
+        RankDef nextDef = nextRank == null ? null : plugin.getRankRegistry().get(nextRank);
+        long need = plugin.getCardService().xpNeeded(data);
+
+        ItemStack item = new ItemStack(Material.PAPER);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
-            if (owned) {
-                meta.setItemModel(new NamespacedKey(plugin, "card_" + card.getId()));
-            }
-            meta.displayName(Text.parse(card.getRank().display() + " <#CBD5E1>" + card.getName()));
+            meta.setItemModel(new NamespacedKey(plugin, "card_" + rank.id()));
+            meta.displayName(Text.parse(rank.display() + " <#CBD5E1>Карта авантюриста"));
             List<Component> lore = new ArrayList<>();
-            lore.add(Text.parse("<#64748B>Ранг: " + card.getRank().display()));
-            lore.add(Text.parse("<#F87171>⚔ Атака: <#CBD5E1>" + card.getAttack()
-                    + "  <#38BDF8>⛨ Защита: <#CBD5E1>" + card.getDefense()
-                    + "  <#4ADE80>☀ Удача: <#CBD5E1>" + card.getLuck()));
-            lore.add(Text.parse("<#FBBF24>✦ Сила: <#CBD5E1>" + card.getPower()));
+            lore.add(Text.parse("<#64748B>Владелец: <#FBBF24>" + player.getName()));
+            lore.add(Text.parse("<#64748B>Ранг: " + rank.display() + " <#64748B>· <#CBD5E1>" + def.title));
+            lore.add(Text.parse("<#64748B>Уровень карты: <#FBBF24>" + data.getCardLevel()));
+            lore.add(Text.parse("<#64748B>Опыт: <#38BDF8>" + data.getCardXp() + "/" + need + " <#64748B>" + CardService.bar(plugin.getCardService().progress(data))));
             lore.add(Component.empty());
-            lore.add(Text.parse("<#64748B>" + card.getDescription()));
+            lore.add(Text.parse("<#F87171>⚔ Атака: <#CBD5E1>" + s.attack()));
+            lore.add(Text.parse("<#38BDF8>⛨ Защита: <#CBD5E1>" + s.defense()));
+            lore.add(Text.parse("<#4ADE80>☀ Удача: <#CBD5E1>" + s.luck()));
+            lore.add(Text.parse("<#FBBF24>✦ Сила: <#CBD5E1>" + plugin.getCardService().power(data)));
             lore.add(Component.empty());
-            if (owned) {
-                lore.add(Text.parse("<#4ADE80>В коллекции: <#CBD5E1>×" + copies));
+            lore.add(Text.parse("<#64748B>" + def.description));
+            lore.add(Component.empty());
+            if (nextDef != null) {
+                int diff = Math.max(0, nextDef.level - data.getCardLevel());
+                lore.add(Text.parse("<#CBD5E1>Следующий ранг: " + nextRank.display() + " <#CBD5E1>" + nextDef.title + " <#64748B>(через " + diff + " ур.)"));
             } else {
-                lore.add(Text.parse("<#F87171>Ещё не открыта"));
+                lore.add(Text.parse("<#FBBF24>Высший ранг гильдии достигнут!"));
             }
             meta.lore(lore);
             item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    public static ItemStack head(Player player, String name, List<String> loreLines) {
+        ItemStack item = new ItemStack(Material.PLAYER_HEAD);
+        ItemMeta meta = item.getItemMeta();
+        if (meta instanceof SkullMeta skull) {
+            skull.setOwningPlayer(player);
+            skull.displayName(Text.parse(name));
+            if (loreLines != null && !loreLines.isEmpty()) {
+                List<Component> lore = new ArrayList<>();
+                for (String line : loreLines) {
+                    lore.add(Text.parse(line));
+                }
+                skull.lore(lore);
+            }
+            item.setItemMeta(skull);
         }
         return item;
     }

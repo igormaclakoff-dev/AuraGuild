@@ -14,11 +14,6 @@ public final class MobDef {
         public double heal = 10.0;
     }
 
-    public static final class CardDrop {
-        public CardRank rank = CardRank.F;
-        public double chance = 0.05;
-    }
-
     public String id;
     public String name;
     public String base = "ZOMBIE";
@@ -35,7 +30,6 @@ public final class MobDef {
     public String bossbarTitle = "";
     public String bossbarColor = "RED";
     public List<Ability> abilities = new ArrayList<>();
-    public List<CardDrop> cardDrops = new ArrayList<>();
 
     public String displaySprite() {
         return this.sprite == null || this.sprite.isBlank() ? this.id : this.sprite;

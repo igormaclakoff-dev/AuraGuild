@@ -5,7 +5,7 @@ import java.util.List;
 
 public final class QuestDef {
     public enum ObjectiveType {
-        KILL_MOB, KILL_BOSS, KILL_ANY, OWN_CARD, DRAW_CARD
+        KILL_MOB, KILL_BOSS, KILL_ANY
     }
 
     public static final class Objective {
@@ -30,8 +30,6 @@ public final class QuestDef {
     public int xp;
     public long cooldownSeconds;
     public List<Objective> objectives = new ArrayList<>();
-    public List<CardRank> cardRewards = new ArrayList<>();
-    public List<String> guaranteedCards = new ArrayList<>();
     public String offer = "";
     public String progress = "";
     public String complete = "";

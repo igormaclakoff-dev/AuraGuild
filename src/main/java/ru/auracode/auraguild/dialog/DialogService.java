@@ -1,9 +1,11 @@
 package ru.auracode.auraguild.dialog;
 
 import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 import ru.auracode.auraguild.AuraGuild;
-import ru.auracode.auraguild.model.CardRank;
 import ru.auracode.auraguild.model.PlayerData;
 import ru.auracode.auraguild.model.QuestDef;
 import ru.auracode.auraguild.util.Text;
@@ -11,341 +13,276 @@ import ru.auracode.auraguild.util.Text;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ThreadLocalRandom;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Диалоги мастера гильдии в чате с кликабельными кнопками (по мотивам MistersDialog):
- * ветвление по ключам, ответы через /guild answer <key>.
+ * Диалоговое окно мастера гильдии над хотбаром (как в MistersDialog):
+ * портрет, имя, печатающийся текст, ответы. Shift / F — далее,
+ * клавиши 1–9 — выбор ответа.
  */
 public class DialogService {
-    private static final String[] RUMORS = {
-            "Говорят, у южного ручья шаманы лечат своих сородичей быстрее, чем ты успеваешь моргнуть.",
-            "Старики рассказывают, что Дракон Пустоты спит в северных горах и видит сны о нашем мире.",
-            "В пещерах под гильдией водятся крысы размером с собаку. Их карточки ценятся у новичков.",
-            "Кровожадный Хобгоблин собрал под своим началом целую орду. Его голову уже заказывали трижды.",
-            "Ледяной Колосс — не просто голем. В нём бьётся сердце древнего зимы.",
-            "Древний Лич Ксарот не разговаривает с живыми. По крайней мере, дважды.",
-            "Если карта долго не выпадает — не отчаивайся. Удача приходит к тем, кто охотится."
-    };
+    private static final String NPC_NAME = "Мастер гильдии";
+    private static final String NPC_COLOR = "#FBBF24";
 
     private final AuraGuild plugin;
+    private final Map<UUID, DialogSession> sessions = new ConcurrentHashMap<>();
+    private BukkitTask ticker;
 
     public DialogService(AuraGuild plugin) {
         this.plugin = plugin;
     }
 
-    private Component line(String text) {
-        return Text.parse(text);
+    public void start() {
+        this.stop();
+        this.ticker = Bukkit.getScheduler().runTaskTimer(this.plugin, this::tick, 1L, 1L);
     }
 
-    private Component button(String label, String key, String hover) {
-        return Text.bracketed(label, "/guild answer " + key, hover);
-    }
-
-    private Component buttonLine(String... buttons) {
-        Component result = Text.parse(" <#64748B>");
-        Component space = Text.parse(" ");
-        for (int i = 0; i < buttons.length; i += 3) {
-            if (i > 0) {
-                result = result.append(space);
-            }
-            result = result.append(Text.bracketed(buttons[i], "/guild answer " + buttons[i + 1], buttons.length > i + 2 ? buttons[i + 2] : ""));
+    public void stop() {
+        if (this.ticker != null) {
+            this.ticker.cancel();
+            this.ticker = null;
         }
-        return result;
+        this.closeAll();
+    }
+
+    private void tick() {
+        for (DialogSession session : new ArrayList<>(this.sessions.values())) {
+            if (!session.getPlayer().isOnline() || !session.inRange()) {
+                this.close(session.getPlayer());
+                continue;
+            }
+            session.tick();
+        }
+    }
+
+    public boolean isOpen(Player player) {
+        return player != null && this.sessions.containsKey(player.getUniqueId());
+    }
+
+    public boolean isChoosing(Player player) {
+        DialogSession s = player == null ? null : this.sessions.get(player.getUniqueId());
+        return s != null && s.choosing();
+    }
+
+    public DialogSession get(Player player) {
+        return player == null ? null : this.sessions.get(player.getUniqueId());
+    }
+
+    public void remove(Player player) {
+        if (player != null) {
+            this.sessions.remove(player.getUniqueId());
+        }
+    }
+
+    public void close(Player player) {
+        DialogSession s = player == null ? null : this.sessions.remove(player.getUniqueId());
+        if (s != null) {
+            s.close();
+        } else if (player != null && player.isOnline()) {
+            player.sendActionBar(Component.empty());
+        }
+    }
+
+    public void closeAll() {
+        for (UUID id : new ArrayList<>(this.sessions.keySet())) {
+            Player p = Bukkit.getPlayer(id);
+            if (p != null) {
+                this.close(p);
+            } else {
+                this.sessions.remove(id);
+            }
+        }
+    }
+
+    public void advance(Player player) {
+        DialogSession s = this.get(player);
+        if (s != null) {
+            s.advance();
+        }
+    }
+
+    public void choose(Player player, int index) {
+        DialogSession s = this.get(player);
+        if (s != null) {
+            s.choose(index);
+        }
+    }
+
+    public void show(Player player, List<DialogPage> pages) {
+        if (player == null || pages == null || pages.isEmpty()) {
+            return;
+        }
+        Location anchor = null;
+        if (this.plugin.getNpcService().getNpc() != null) {
+            anchor = this.plugin.getNpcService().getNpc().getLocation().clone();
+        }
+        if (anchor == null || anchor.getWorld() != player.getWorld()
+                || anchor.distanceSquared(player.getLocation()) > 144) {
+            anchor = player.getLocation().clone();
+        }
+        DialogSession session = new DialogSession(this.plugin, this, player, anchor, pages);
+        this.sessions.put(player.getUniqueId(), session);
+        session.start();
     }
 
     public void openMain(Player player) {
-        player.sendMessage(line("<#64748B>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
-        player.sendMessage(line("<#FBBF24>Мастер гильдии <#64748B>· <#CBD5E1>Добро пожаловать в Гильдию авантюристов, <#FBBF24>" + player.getName() + "<#CBD5E1>!"));
-        player.sendMessage(line(" <#CBD5E1>Я выдаю задания, принимаю трофеи и помогаю призывать карты в коллекцию. Чем ты займёшься?"));
-        player.sendMessage(buttonLine(
-                "Задания", "quests", "Взять или сдать задание",
-                "Коллекция", "cards", "Открыть коллекцию карт",
-                "Призыв карт", "draw", "Потратить монеты на призыв",
-                "Статистика", "stats", "Твои ранги и сила",
-                "Ресурспак", "pack", "Получить ресурспак AuraGuild",
-                "Уйти", "close", "Закрыть диалог"
-        ));
-        player.sendMessage(line("<#64748B>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
-    }
-
-    public void handle(Player player, String key) {
-        if (key == null || key.isBlank()) {
-            this.openMain(player);
+        if (player == null) {
             return;
         }
-        String k = key.trim().toLowerCase();
         PlayerData data = this.plugin.getPlayerDataStore().get(player);
-        switch (k) {
-            case "main", "start":
-                this.openMain(player);
-                break;
-            case "close":
-                player.sendMessage(line("<#64748B>Мастер кивает тебе вслед. <#CBD5E1>До встречи, " + player.getName() + "."));
-                break;
-            case "quests":
-                this.openQuests(player, data);
-                break;
-            case "draw":
-                this.openDraw(player, data);
-                break;
-            case "stats":
-                this.openStats(player, data);
-                break;
-            case "cards":
-                this.plugin.getGuildGui().openCollection(player, 0);
-                break;
-            case "pack":
-                this.plugin.getResourcePack().send(player);
-                break;
-            case "rumor": {
-                String r = RUMORS[ThreadLocalRandom.current().nextInt(RUMORS.length)];
-                player.sendMessage(line(" <#64748B>Слух: <#CBD5E1>" + r));
-                player.sendMessage(buttonLine("Назад", "main", "В главное меню"));
-                break;
-            }
-            case "story": {
-                QuestDef q = this.plugin.getQuestService().currentStory(data);
-                if (q == null) {
-                    player.sendMessage(line(" <#CBD5E1>Ты прошёл все сюжетные задания гильдии. <#FBBF24>Гордись собой!"));
-                    player.sendMessage(buttonLine("Назад", "main", "В главное меню"));
-                } else {
-                    this.openQuestOffer(player, q);
-                }
-                break;
-            }
-            case "draw1":
-                this.plugin.getCardService().draw(player, 1);
-                this.openMain(player);
-                break;
-            case "draw10":
-                this.plugin.getCardService().draw(player, 10);
-                this.openMain(player);
-                break;
-            default:
-                if (k.startsWith("offer:")) {
-                    QuestDef q = this.plugin.getQuestRegistry().get(k.substring("offer:".length()));
-                    this.acceptFromDialog(player, data, q);
-                } else if (k.startsWith("turnin:")) {
-                    QuestDef q = this.plugin.getQuestRegistry().get(k.substring("turnin:".length()));
-                    this.turnInFromDialog(player, data, q);
-                } else if (k.startsWith("progress:")) {
-                    QuestDef q = this.plugin.getQuestRegistry().get(k.substring("progress:".length()));
-                    this.openQuestProgress(player, data, q);
-                } else if (k.startsWith("list:")) {
-                    this.openQuestGroup(player, data, k.substring("list:".length()));
-                } else {
-                    this.openMain(player);
-                }
-                break;
-        }
+        String text = "Приветствую, {player}! Я мастер гильдии авантюристов. Твоя личная карта уже открыта: выполняй задания гильдии, сражайся с монстрами, копи опыт — и карта будет расти вместе с тобой, поднимая твой ранг от F до SSS+."
+                + "\n<#64748B>Сейчас у тебя " + this.plugin.getCardService().rank(data).display() + " <#CBD5E1>" + this.plugin.getCardService().def(data).title + ", уровень карты " + data.getCardLevel() + ".";
+        List<DialogChoice> choices = List.of(
+                new DialogChoice("Задания гильдии", () -> this.openQuests(player)),
+                new DialogChoice("Моя карта", () -> {
+                    this.close(player);
+                    this.plugin.getGuildGui().openCard(player);
+                }),
+                new DialogChoice("Как прокачать карту?", () -> this.openGuide(player)),
+                new DialogChoice("Уйти", () -> {
+                    player.sendMessage(Text.parse("<#64748B>Мастер кивает тебе вслед. <#CBD5E1>До встречи, {player}."));
+                    this.close(player);
+                })
+        );
+        this.show(player, List.of(new DialogPage(NPC_NAME, NPC_COLOR, 0, text.replace("{player}", player.getName()), choices)));
     }
 
-    private void openQuests(Player player, PlayerData data) {
+    private void openGuide(Player player) {
+        String text = "Карта авантюриста — твоя личная реликвия. Она одна, и её нельзя потерять."
+                + "\n<#FBBF24>Где брать опыт карты:<#CBD5E1> сдавай задания гильдии и побеждай монстров."
+                + "\n<#FBBF24>Что даёт прокачка:<#CBD5E1> каждый уровень повышает атаку, защиту и удачу карты."
+                + "\n<#FBBF24>Ранги:<#CBD5E1> F → E → D → C → B → A → S → SS → SSS → SSS+. Когда карта достигает нужного уровня, ранг повышается сам."
+                + "\n<#64748B>Загляни в «Моя карта», чтобы увидеть прогресс.";
+        this.show(player, List.of(new DialogPage(NPC_NAME, NPC_COLOR, 0, text, List.of(
+                new DialogChoice("К заданиям", () -> this.openQuests(player)),
+                new DialogChoice("Назад", () -> this.openMain(player))))));
+    }
+
+    public void openStory(Player player) {
+        this.openQuests(player);
+    }
+
+    public void openQuests(Player player) {
+        PlayerData data = this.plugin.getPlayerDataStore().get(player);
         QuestDef story = this.plugin.getQuestService().currentStory(data);
-        player.sendMessage(line("<#64748B>━━━ <#FBBF24>Задания гильдии <#64748B>━━━"));
-        if (story != null) {
-            player.sendMessage(line(" <#FBBF24>Сюжет: <#CBD5E1>" + story.title + " <#64748B>— " + story.description));
-            player.sendMessage(buttonLine("Подробнее", "offer:" + story.id, "Обсудить задание"));
+        if (story == null) {
+            String text = "Ты прошёл все сюжетные задания гильдии! Но гильдия всегда найдёт для тебя работу: ежедневные заказы и контракты на боссов ждут."
+                    + "\n<#64748B>Твоя карта: " + this.plugin.getCardService().rank(data).display() + " <#CBD5E1>уровень " + data.getCardLevel() + ".";
+            this.show(player, List.of(new DialogPage(NPC_NAME, NPC_COLOR, 0, text, List.of(
+                    new DialogChoice("Ежедневные заказы", () -> this.openQuestList(player, "DAILY", 0)),
+                    new DialogChoice("Контракты на боссов", () -> this.openQuestList(player, "BOUNTY", 0)),
+                    new DialogChoice("Назад", () -> this.openMain(player))))));
+            return;
+        }
+        boolean active = data.getActive().containsKey(story.id);
+        boolean complete = active && this.plugin.getQuestService().isComplete(player, data, story);
+        StringBuilder sb = new StringBuilder();
+        List<DialogChoice> choices = new ArrayList<>();
+        if (active && complete) {
+            sb.append(story.complete == null || story.complete.isBlank() ? "Задание выполнено!" : story.complete);
+            sb.append(this.rewardLine(story));
+            choices.add(new DialogChoice("Сдать задание", () -> this.turnInThen(player, story)));
+        } else if (active) {
+            sb.append(story.progress == null || story.progress.isBlank() ? "Как продвигается задание?" : story.progress);
+            sb.append("\n");
+            sb.append(String.join("\n", this.plugin.getQuestService().progressLines(player, data, story)));
+            choices.add(new DialogChoice("Отслеживать", () -> this.trackThen(player, story)));
         } else {
-            player.sendMessage(line(" <#4ADE80>Сюжетная линия пройдена полностью."));
+            sb.append(story.offer == null || story.offer.isBlank() ? story.description : story.offer);
+            sb.append("\n");
+            sb.append(String.join("\n", this.plugin.getQuestService().progressLines(player, data, story)));
+            sb.append(this.rewardLine(story));
+            choices.add(new DialogChoice("Взять задание", () -> this.acceptThen(player, story)));
         }
-        int active = data.getActive().size();
-        player.sendMessage(line(" <#CBD5E1>Активных заданий: <#FBBF24>" + active + "<#CBD5E1>. Ты можешь взять новые из списка ниже."));
-        player.sendMessage(buttonLine(
-                "Сюжет", "list:story", "Сюжетные задания",
-                "Ежедневные", "list:daily", "Повторяемые каждый день",
-                "Контракты", "list:bounty", "Охота на боссов",
-                "Сдать задание", "list:active", "Проверить выполнение",
-                "Слух", "rumor", "Услышать сплетню",
-                "Назад", "main", "В главное меню"
-        ));
+        choices.add(new DialogChoice("Ежедневные заказы", () -> this.openQuestList(player, "DAILY", 0)));
+        choices.add(new DialogChoice("Контракты", () -> this.openQuestList(player, "BOUNTY", 0)));
+        choices.add(new DialogChoice("Назад", () -> this.openMain(player)));
+        this.show(player, List.of(new DialogPage(NPC_NAME, NPC_COLOR, 0, sb.toString(), choices)));
     }
 
-    private void openQuestGroup(Player player, PlayerData data, String group) {
-        if (group.equals("active")) {
-            this.openActive(player, data);
-            return;
-        }
-        List<QuestDef> list;
-        String label;
-        switch (group) {
-            case "daily":
-                list = this.plugin.getQuestRegistry().daily();
-                label = "Ежедневные задания";
-                break;
-            case "bounty":
-                list = this.plugin.getQuestRegistry().bounty();
-                label = "Контракты на боссов";
-                break;
-            case "story":
-                list = this.plugin.getQuestRegistry().story();
-                label = "Сюжетные задания";
-                break;
-            default:
-                list = this.plugin.getQuestRegistry().all();
-                label = "Задания";
-                break;
-        }
-        player.sendMessage(line("<#64748B>━━━ <#FBBF24>" + label + " <#64748B>━━━"));
-        boolean any = false;
-        for (QuestDef q : list) {
-            if (!this.plugin.getQuestService().isAvailable(data, q)) {
-                if (!(group.equals("story") && this.plugin.getQuestService().currentStory(data) == q)) {
-                    continue;
-                }
-            }
-            any = true;
-            long cd = this.plugin.getQuestService().cooldownRemaining(data, q);
-            String status;
-            if (data.getActive().containsKey(q.id)) {
-                status = "<#FBBF24>уже взято";
-            } else if (cd > 0) {
-                status = "<#F87171>перезарядка " + formatDuration(cd);
-            } else {
-                status = "<#4ADE80>доступно";
-            }
-            player.sendMessage(line(" <#64748B>• " + q.title + " <#64748B>(" + status + "<#64748B>) <#CBD5E1>" + q.description));
-            player.sendMessage(buttonLine("Взять", "offer:" + q.id, "взять задание «" + q.title + "»"));
-        }
-        if (!any) {
-            player.sendMessage(line(" <#64748B>Сейчас нет доступных заданий в этом разделе."));
-        }
-        player.sendMessage(buttonLine("Назад", "quests", "К заданиям", "Главное меню", "main", "В главное меню"));
+    private String rewardLine(QuestDef q) {
+        return "\n<#FBBF24>Награда: <#CBD5E1>" + q.coins + " монет, " + q.xp + " опыта карты";
     }
 
-    private void openActive(Player player, PlayerData data) {
-        player.sendMessage(line("<#64748B>━━━ <#FBBF24>Активные задания <#64748B>━━━"));
-        if (data.getActive().isEmpty()) {
-            player.sendMessage(line(" <#64748B>У тебя пока нет активных заданий."));
-            player.sendMessage(buttonLine("Взять задание", "quests", "Список заданий", "Назад", "main", "В главное меню"));
-            return;
-        }
-        for (String id : new ArrayList<>(data.getActive().keySet())) {
-            QuestDef q = this.plugin.getQuestRegistry().get(id);
-            if (q == null) {
-                continue;
-            }
-            boolean done = this.plugin.getQuestService().isComplete(player, data, q);
-            player.sendMessage(line(" <#64748B>• " + q.title + " <#64748B>— " + (done ? "<#4ADE80>выполнено!" : "<#CBD5E1>в процессе")));
-            for (String line : this.plugin.getQuestService().progressLines(player, data, q)) {
-                player.sendMessage(line("   " + line));
-            }
-            if (done) {
-                player.sendMessage(buttonLine("Сдать", "turnin:" + q.id, "получить награду"));
-            } else {
-                player.sendMessage(buttonLine("Отслеживать", "progress:" + q.id, "показать прогресс в actionbar"));
-            }
-        }
-        player.sendMessage(buttonLine("Назад", "quests", "К заданиям", "Главное меню", "main", "В главное меню"));
-    }
-
-    public void openQuestOffer(Player player, QuestDef q) {
-        if (q == null) {
+    private void openQuestList(Player player, String type, int index) {
+        List<QuestDef> list = "DAILY".equalsIgnoreCase(type) ? this.plugin.getQuestRegistry().daily() : this.plugin.getQuestRegistry().bounty();
+        String label = "DAILY".equalsIgnoreCase(type) ? "Ежедневные заказы" : "Контракты на боссов";
+        if (list.isEmpty()) {
+            this.show(player, List.of(new DialogPage(NPC_NAME, NPC_COLOR, 0, "В разделе «" + label + "» пока нет заданий.", List.of(
+                    new DialogChoice("Назад", () -> this.openQuests(player))))));
             return;
         }
         PlayerData data = this.plugin.getPlayerDataStore().get(player);
-        player.sendMessage(line("<#64748B>━━━ <#FBBF24>" + q.title + " <#64748B>━━━"));
-        String offer = q.offer == null || q.offer.isBlank() ? q.description : q.offer;
-        player.sendMessage(line(" <#CBD5E1>" + offer));
-        for (String line : rewardSummary(q)) {
-            player.sendMessage(line(" <#CBD5E1>" + line));
+        int idx = ((index % list.size()) + list.size()) % list.size();
+        QuestDef q = list.get(idx);
+        boolean active = data.getActive().containsKey(q.id);
+        boolean complete = active && this.plugin.getQuestService().isComplete(player, data, q);
+        boolean available = this.plugin.getQuestService().isAvailable(data, q);
+        long cd = this.plugin.getQuestService().cooldownRemaining(data, q);
+        StringBuilder sb = new StringBuilder();
+        sb.append(q.title).append(" <#64748B>(").append(idx + 1).append("/").append(list.size()).append(")");
+        sb.append("\n<#CBD5E1>").append(q.description);
+        if (active) {
+            sb.append("\n").append(String.join("\n", this.plugin.getQuestService().progressLines(player, data, q)));
+        } else if (cd > 0) {
+            sb.append("\n<#F87171>Перезарядка: ").append(formatDuration(cd));
         }
-        if (data.getActive().containsKey(q.id)) {
-            player.sendMessage(line(" <#FBBF24>Это задание уже взято."));
-            this.openQuestProgress(player, data, q);
-            return;
+        sb.append(this.rewardLine(q));
+        List<DialogChoice> choices = new ArrayList<>();
+        if (active && complete) {
+            choices.add(new DialogChoice("Сдать задание", () -> this.turnInThen(player, q)));
+        } else if (active) {
+            choices.add(new DialogChoice("Отслеживать", () -> this.trackThen(player, q)));
+        } else if (available) {
+            choices.add(new DialogChoice("Взять задание", () -> this.acceptThen(player, q)));
         }
-        player.sendMessage(buttonLine("Принять", "accept:" + q.id, "взять задание", "Назад", "quests", "К заданиям"));
+        choices.add(new DialogChoice("Следующее", () -> this.openQuestList(player, type, idx + 1)));
+        choices.add(new DialogChoice("Назад", () -> this.openQuests(player)));
+        this.show(player, List.of(new DialogPage(NPC_NAME, NPC_COLOR, 0, sb.toString(), choices)));
     }
 
-    private void openQuestProgress(Player player, PlayerData data, QuestDef q) {
-        if (q == null) {
-            return;
-        }
-        player.sendMessage(line("<#64748B>━━━ <#FBBF24>" + q.title + " <#64748B>━━━"));
-        String progress = q.progress == null || q.progress.isBlank() ? "Как продвигается дело, " + player.getName() + "?" : q.progress;
-        player.sendMessage(line(" <#CBD5E1>" + progress));
-        for (String line : this.plugin.getQuestService().progressLines(player, data, q)) {
-            player.sendMessage(line("   " + line));
-        }
-        boolean done = data.getActive().containsKey(q.id) && this.plugin.getQuestService().isComplete(player, data, q);
-        if (done) {
-            player.sendMessage(buttonLine("Сдать", "turnin:" + q.id, "получить награду", "Назад", "quests", "К заданиям"));
+    private void acceptThen(Player player, QuestDef q) {
+        boolean ok = this.plugin.getQuestService().accept(player, q);
+        String text = ok
+                ? "Задание «" + q.title + " <#CBD5E1>» принято, " + player.getName() + "! Ступай и возвращайся с победой."
+                : "Не удалось взять задание: проверь требования, перезарядку и лимит активных заданий.";
+        this.show(player, List.of(new DialogPage(NPC_NAME, NPC_COLOR, 0, text, List.of(
+                new DialogChoice("К заданиям", () -> this.openQuests(player)),
+                new DialogChoice("Моя карта", () -> {
+                    this.close(player);
+                    this.plugin.getGuildGui().openCard(player);
+                }),
+                new DialogChoice("Уйти", () -> this.close(player))))));
+    }
+
+    private void turnInThen(Player player, QuestDef q) {
+        boolean ok = this.plugin.getQuestService().turnIn(player, q);
+        String text;
+        if (ok) {
+            String done = q.complete == null || q.complete.isBlank() ? "Отличная работа!" : q.complete;
+            text = done + "\n<#4ADE80>Награда получена: <#FBBF24>" + q.coins + " монет, <#38BDF8>" + q.xp + " опыта карты";
         } else {
-            player.sendMessage(buttonLine("Отслеживать", "progress:" + q.id, "показать прогресс в actionbar", "Назад", "quests", "К заданиям"));
+            text = "Задание ещё не выполнено — проверь цели и возвращайся.";
         }
+        this.show(player, List.of(new DialogPage(NPC_NAME, NPC_COLOR, 0, text, List.of(
+                new DialogChoice("К заданиям", () -> this.openQuests(player)),
+                new DialogChoice("Моя карта", () -> {
+                    this.close(player);
+                    this.plugin.getGuildGui().openCard(player);
+                }),
+                new DialogChoice("Уйти", () -> this.close(player))))));
     }
 
-    private List<String> rewardSummary(QuestDef q) {
-        List<String> lines = new ArrayList<>();
-        lines.add("<#FBBF24>Награда: <#CBD5E1>" + q.coins + " монет, " + q.xp + " опыта гильдии");
-        if (!q.cardRewards.isEmpty()) {
-            StringBuilder sb = new StringBuilder();
-            for (CardRank r : q.cardRewards) {
-                if (sb.length() > 0) {
-                    sb.append("<#64748B>, ");
-                }
-                sb.append(r.display());
-            }
-            lines.add("<#FBBF24>Карточки: <#CBD5E1>" + sb);
-        }
-        for (String id : q.guaranteedCards) {
-            ru.auracode.auraguild.model.Card card = this.plugin.getCardRegistry().get(id);
-            if (card != null) {
-                lines.add("<#FBBF24>Гарантированно: " + card.getRank().display() + " <#CBD5E1>" + card.getName());
-            }
-        }
-        lines.add("<#64748B>Цели: " + q.description);
-        return lines;
-    }
-
-    private void acceptFromDialog(Player player, PlayerData data, QuestDef q) {
-        if (q == null) {
-            return;
-        }
-        if (this.plugin.getQuestService().accept(player, q)) {
-            player.sendMessage(line(" <#4ADE80>Мастер кивает: <#CBD5E1>«Ступай, " + player.getName() + ". Я буду ждать твоих трофеев»."));
-        }
-        player.sendMessage(buttonLine("Мои задания", "list:active", "Проверить прогресс", "Главное меню", "main", "В главное меню"));
-    }
-
-    private void turnInFromDialog(Player player, PlayerData data, QuestDef q) {
-        if (q == null) {
-            return;
-        }
-        if (this.plugin.getQuestService().turnIn(player, q)) {
-            String text = q.complete == null || q.complete.isBlank() ? "Отличная работа!" : q.complete;
-            player.sendMessage(line(" <#CBD5E1>" + text));
-        }
-        player.sendMessage(buttonLine("Ещё задания", "quests", "К заданиям", "Главное меню", "main", "В главное меню"));
-    }
-
-    private void openDraw(Player player, PlayerData data) {
-        long single = this.plugin.getConfig().getLong("guild.draw.single-cost", 100);
-        long multi = this.plugin.getConfig().getLong("guild.draw.multi-cost", 900);
-        int multiCount = this.plugin.getConfig().getInt("guild.draw.multi-count", 10);
-        player.sendMessage(line("<#64748B>━━━ <#FBBF24>Призыв карт <#64748B>━━━"));
-        player.sendMessage(line(" <#CBD5E1>У тебя <#FBBF24>" + data.getCoins() + " монет<#CBD5E1>. Каждый призыв пополняет коллекцию случайной картой ранга от <#9CA3AF>F <#CBD5E1>до <#FDE047>SSS+<#CBD5E1>."));
-        player.sendMessage(buttonLine(
-                "Призыв ×1", "draw1", single + " монет",
-                "Призыв ×" + multiCount, "draw10", multi + " монет",
-                "Назад", "main", "В главное меню"
-        ));
-    }
-
-    private void openStats(Player player, PlayerData data) {
-        ru.auracode.auraguild.core.CardService.Stats s = this.plugin.getCardService().stats(data);
-        CardRank rank = this.plugin.getCardService().adventurerRank(data);
-        player.sendMessage(line("<#64748B>━━━ <#FBBF24>Твоя карточка авантюриста <#64748B>━━━"));
-        player.sendMessage(line(" <#CBD5E1>Имя: <#FBBF24>" + player.getName() + "   <#CBD5E1>Ранг авантюриста: " + rank.display()));
-        player.sendMessage(line(" <#CBD5E1>Монеты: <#FBBF24>" + data.getCoins() + "   <#CBD5E1>Опыт гильдии: <#38BDF8>" + data.getGuildXp()));
-        player.sendMessage(line(" <#CBD5E1>Карт в коллекции: <#FBBF24>" + this.plugin.getCardService().uniqueCount(data) + "<#CBD5E1> уникальных, <#CBD5E1>" + this.plugin.getCardService().totalCount(data) + " всего"));
-        player.sendMessage(line(" <#F87171>⚔ Атака: <#CBD5E1>" + s.attack() + "   <#38BDF8>⛨ Защита: <#CBD5E1>" + s.defense() + "   <#4ADE80>☀ Удача: <#CBD5E1>" + s.luck() + "   <#FBBF24>Сила: <#CBD5E1>" + this.plugin.getCardService().power(data)));
-        player.sendMessage(line(" <#64748B>Бонусы: +" + String.format("%.1f", this.plugin.getCardService().bonusAttack(data)) + " к урону, -"
-                + String.format("%.1f", this.plugin.getCardService().damageReduction(data) * 100.0) + "% получаемого урона, x"
-                + String.format("%.2f", this.plugin.getCardService().luckMultiplier(data)) + " к удаче"));
-        player.sendMessage(buttonLine("Коллекция", "cards", "Открыть коллекцию карт", "Назад", "main", "В главное меню"));
+    private void trackThen(Player player, QuestDef q) {
+        PlayerData data = this.plugin.getPlayerDataStore().get(player);
+        data.setTracked(q.id);
+        this.plugin.getPlayerDataStore().save();
+        this.plugin.getQuestService().sendHud(player);
+        this.show(player, List.of(new DialogPage(NPC_NAME, NPC_COLOR, 0,
+                "Задание «" + q.title + " <#CBD5E1>» теперь отслеживается — его прогресс виден над хотбаром.", List.of(
+                new DialogChoice("К заданиям", () -> this.openQuests(player)),
+                new DialogChoice("Назад", () -> this.openMain(player))))));
     }
 
     private static String formatDuration(long ms) {

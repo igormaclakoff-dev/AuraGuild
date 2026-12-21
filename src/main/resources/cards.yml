@@ -1,176 +1,101 @@
-# AuraGuild — карточки и ранги F–SSS+
-# Веса выпадения рангов при призыве карт и дропе с монстров (чем больше — тем чаще)
-rank-weights:
-  F: 50
-  E: 30
-  D: 15
-  C: 8
-  B: 5
-  A: 3
-  S: 1.5
-  SS: 0.7
-  SSS: 0.3
-  SSS+: 0.08
+# AuraGuild — личная карта авантюриста: ранги F–SSS+ и прокачка
+# Карта одна на игрока и хранится в профиле (players.yml). Опыт карты добывается
+# выполнением заданий гильдии и победой над монстрами. При достижении нужного
+# уровня карты ранг повышается автоматически: F → E → D → C → B → A → S → SS → SSS → SSS+.
 
-# Карточки коллекции (не предметы инвентаря — хранятся в профиле игрока)
-cards:
-  goblin_scout:
-    name: '<#9CA3AF>Гоблин-разведчик'
-    rank: F
-    attack: 2
-    defense: 1
+card:
+  # Сколько опыта карты нужно для перехода с 1-го уровня на 2-й
+  base-xp: 50
+  # Прирост требуемого опыта за каждый следующий уровень
+  step-xp: 20
+  # Множитель получаемого опыта карты (заданий и убийств)
+  xp-multiplier: 2.0
+  # Прибавка к характеристикам карты за каждый уровень
+  per-level:
+    attack: 2.0
+    defense: 1.0
+    luck: 0.5
+
+# Ранги карты. level — уровень карты, начиная с которого действует ранг.
+# attack/defense/luck — базовые характеристики карты на этом ранге.
+ranks:
+  F:
+    title: 'Новичок'
+    level: 1
+    attack: 6
+    defense: 4
     luck: 1
     emblem: goblin
-    description: 'Юркий разведчик гоблинских шаек. Именно с таких карт начинается путь каждого авантюриста.'
-  cave_rat:
-    name: '<#A8A29E>Пещерная крыса'
-    rank: F
-    attack: 1
-    defense: 0
-    luck: 2
-    emblem: fang
-    description: 'Обычный обитатель подземелий, но настоящий талисман удачи для начинающих.'
-  goblin_warrior:
-    name: '<#4ADE80>Гоблин-воин'
-    rank: E
-    attack: 4
-    defense: 2
-    luck: 1
-    emblem: goblin
-    description: 'Вооружён до зубов и зол. В бою опасен только количеством.'
-  forest_wolf:
-    name: '<#CBD5E1>Лесной волк'
-    rank: E
-    attack: 5
-    defense: 1
-    luck: 1
+    description: 'Первая карта, выданная гильдией. В ней ещё только тлеет искра будущей легенды.'
+  E:
+    title: 'Искатель приключений'
+    level: 3
+    attack: 16
+    defense: 10
+    luck: 3
     emblem: wolf
-    description: 'Вожак стаи, чует добычу за сотни шагов и не знает страха.'
-  goblin_shaman:
-    name: '<#F59E0B>Гоблин-шаман'
-    rank: D
-    attack: 7
-    defense: 3
-    luck: 2
-    emblem: flame
-    description: 'Бьёт в бубен и лечит своих сородичей, пока они ломают чужие головы.'
-  skeleton_archer:
-    name: '<#E2E8F0>Скелет-лучник'
-    rank: D
-    attack: 8
-    defense: 2
-    luck: 2
-    emblem: bones
-    description: 'Его стрелы разят без промаха даже спустя столетия после смерти.'
-  hobgoblin:
-    name: '<#FB923C>Хобгоблин-громила'
-    rank: C
-    attack: 12
-    defense: 6
-    luck: 2
-    emblem: club
-    description: 'Гора мышц с дубиной. Удар такого громилы сминает щиты.'
-  swamp_troll:
-    name: '<#65A30D>Болотный тролль'
-    rank: C
-    attack: 11
-    defense: 8
-    luck: 2
-    emblem: fang
-    description: 'Регенерация тролля давно стала притчей во языцех у бывалых охотников.'
-  orc_warrior:
-    name: '<#DC2626>Орк-рубака'
-    rank: B
-    attack: 18
-    defense: 9
-    luck: 3
-    emblem: orc
-    description: 'Опытный рубак из оркских отрядов, презирающий слабых и трусливых.'
-  dark_mage:
-    name: '<#A78BFA>Тёмный маг'
-    rank: B
-    attack: 20
-    defense: 5
-    luck: 4
-    emblem: eye
-    description: 'Плетёт заклинания из тьмы и исчезает раньше, чем погаснет его огненный шар.'
-  orc_warlord:
-    name: '<#FBBF24>Вождь орков Громад'
-    rank: A
+    description: 'Ты уже не новичок: первые победы закалили твою карту и открыли новые силы.'
+  D:
+    title: 'Бронзовый авантюрист'
+    level: 5
     attack: 30
-    defense: 16
-    luck: 4
-    emblem: orc
-    description: 'Ледяной взгляд вождя обращает в бегство целые отряды наёмников.'
-  ice_golem:
-    name: '<#38BDF8>Ледяной голем'
-    rank: A
-    attack: 26
-    defense: 22
-    luck: 3
-    emblem: snow
-    description: 'Оживлённый лёд древних гор. Каждый его шаг сковывает землю морозом.'
-  bone_dragon:
-    name: '<#E2E8F0>Костяной дракон'
-    rank: S
-    attack: 42
-    defense: 26
-    luck: 6
-    emblem: dragon
-    description: 'Крылья из древних костей и дыхание смерти. Настоящая легенда гильдии.'
-  abyss_knight:
-    name: '<#818CF8>Рыцарь бездны'
-    rank: S
-    attack: 45
-    defense: 28
+    defense: 18
     luck: 5
-    emblem: blade
-    description: 'Тёмный клинок рыцаря рассекает даже свет. Он не знает пощады.'
-  ancient_hydra:
-    name: '<#22C55E>Древняя гидра'
-    rank: SS
-    attack: 62
-    defense: 40
+    emblem: bones
+    description: 'Гильдия признала твой талант. Карта окрепла, а удача стала смелее.'
+  C:
+    title: 'Серебряный авантюрист'
+    level: 8
+    attack: 48
+    defense: 28
     luck: 8
-    emblem: hydra
-    description: 'На месте отрубленной головы вырастают две новые. Победить её почти невозможно.'
-  arch_lich:
-    name: '<#C084FC>Архилич'
-    rank: SS
-    attack: 65
-    defense: 35
-    luck: 10
-    emblem: skull
-    description: 'Повелитель мёртвых, чья магия поднимает армии из праха.'
-  void_dragon:
-    name: '<#F472B6>Дракон Пустоты'
-    rank: SSS
-    attack: 95
-    defense: 55
+    emblem: club
+    description: 'За плечами не один десяток монстров. Твоим именем пугают гоблинов.'
+  B:
+    title: 'Золотой авантюрист'
+    level: 12
+    attack: 70
+    defense: 40
     luck: 12
-    emblem: dragon
-    description: 'Его тень закрывает небо, а дыхание стирает целые крепости.'
-  chaos_titan:
-    name: '<#EF4444>Титан хаоса'
-    rank: SSS
-    attack: 100
-    defense: 60
-    luck: 10
-    emblem: titan
-    description: 'Древнее существо, рождённое в момент раскола мира. Его ярость не знает границ.'
-  primordial_hero:
-    name: '<#FDE047>Первый герой'
-    rank: SSS+
-    attack: 130
-    defense: 70
-    luck: 18
+    emblem: eye
+    description: 'Опытный охотник, который видит слабости врага с первого взгляда.'
+  A:
+    title: 'Платиновый авантюрист'
+    level: 17
+    attack: 98
+    defense: 56
+    luck: 17
+    emblem: snow
+    description: 'Элита гильдии. Даже боссы относятся к тебе с уважением.'
+  S:
+    title: 'Мастер клинка'
+    level: 23
+    attack: 132
+    defense: 76
+    luck: 23
+    emblem: blade
+    description: 'Легендарный ранг. О твоих подвигах слагают песни в тавернах.'
+  SS:
+    title: 'Гроза чудовищ'
+    level: 30
+    attack: 175
+    defense: 100
+    luck: 30
+    emblem: hydra
+    description: 'Твоя карта светится древней силой. Монстры бегут от одного её вида.'
+  SSS:
+    title: 'Живая легенда'
+    level: 38
+    attack: 230
+    defense: 130
+    luck: 38
+    emblem: skull
+    description: 'О тебе говорят в каждом уголке мира. Карта стала реликвией гильдии.'
+  SSS+:
+    title: 'Первый герой гильдии'
+    level: 48
+    attack: 300
+    defense: 170
+    luck: 50
     emblem: star
-    description: 'Легенда, с которой началась сама Гильдия авантюристов.'
-  world_eater:
-    name: '<#FB7185>Пожиратель миров'
-    rank: SSS+
-    attack: 140
-    defense: 65
-    luck: 20
-    emblem: void
-    description: 'Существо из-за грани реальности. Одна мысль о нём заставляет богов содрогаться.'
+    description: 'Высший ранг авантюриста. Твоя карта сияет золотом и вписана в историю.'

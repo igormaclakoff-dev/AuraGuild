@@ -5,15 +5,13 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import ru.auracode.auraguild.AuraGuild;
-import ru.auracode.auraguild.model.Card;
+import ru.auracode.auraguild.model.CardRank;
 import ru.auracode.auraguild.model.MobDef;
 import ru.auracode.auraguild.model.PlayerData;
 import ru.auracode.auraguild.model.QuestDef;
-import ru.auracode.auraguild.util.Items;
+import ru.auracode.auraguild.model.RankDef;
 import ru.auracode.auraguild.util.Text;
 
 import java.util.ArrayList;
@@ -21,7 +19,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class GuildAdminCommand implements CommandExecutor, TabCompleter {
-    private static final List<String> SUBS = Arrays.asList("reload", "npc", "mob", "boss", "killall", "give", "coins", "quest", "gui", "list", "pack");
+    private static final List<String> SUBS = Arrays.asList("reload", "npc", "mob", "boss", "killall", "xp", "level", "coins", "quest", "gui", "list", "pack");
 
     private final AuraGuild plugin;
 
@@ -100,9 +98,9 @@ public class GuildAdminCommand implements CommandExecutor, TabCompleter {
                 this.plugin.getMobService().killAll();
                 sender.sendMessage(Text.parse("<#4ADE80>› <#CBD5E1>Все кастомные монстры и боссы удалены."));
                 break;
-            case "give": {
+            case "xp": {
                 if (args.length < 3) {
-                    sender.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Использование: <#38BDF8>/guildadmin give <игрок> <id карты> [кол-во]"));
+                    sender.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Использование: <#38BDF8>/guildadmin xp <игрок> <количество>"));
                     break;
                 }
                 Player target = Bukkit.getPlayerExact(args[1]);
@@ -110,23 +108,42 @@ public class GuildAdminCommand implements CommandExecutor, TabCompleter {
                     this.plugin.getMessages().send(sender, "messages.player-not-found", "<#F87171>› <#CBD5E1>Игрок <#38BDF8>{target} <#CBD5E1>не найден.", "target", args[1]);
                     break;
                 }
-                Card card = this.plugin.getCardRegistry().get(args[2]);
-                if (card == null) {
-                    sender.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Карта <#38BDF8>" + args[2] + " <#CBD5E1>не найдена."));
+                long amount;
+                try {
+                    amount = Long.parseLong(args[2]);
+                } catch (NumberFormatException e) {
+                    sender.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Количество должно быть числом."));
                     break;
                 }
-                int count = 1;
-                if (args.length >= 4) {
-                    try {
-                        count = Math.max(1, Math.min(100, Integer.parseInt(args[3])));
-                    } catch (NumberFormatException ignored) {
-                    }
+                long gained = this.plugin.getCardService().addXp(target, amount);
+                sender.sendMessage(Text.parse("<#4ADE80>› <#CBD5E1>Игроку <#FBBF24>" + target.getName() + " <#CBD5E1>начислено <#38BDF8>" + gained + " <#CBD5E1>опыта карты."));
+                break;
+            }
+            case "level": {
+                if (args.length < 3) {
+                    sender.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Использование: <#38BDF8>/guildadmin level <игрок> <уровень>"));
+                    break;
+                }
+                Player target = Bukkit.getPlayerExact(args[1]);
+                if (target == null) {
+                    this.plugin.getMessages().send(sender, "messages.player-not-found", "<#F87171>› <#CBD5E1>Игрок <#38BDF8>{target} <#CBD5E1>не найден.", "target", args[1]);
+                    break;
+                }
+                int lvl;
+                try {
+                    lvl = Math.max(1, Integer.parseInt(args[2]));
+                } catch (NumberFormatException e) {
+                    sender.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Уровень должен быть числом."));
+                    break;
                 }
                 PlayerData data = this.plugin.getPlayerDataStore().get(target);
-                data.getCards().merge(card.getId(), count, Integer::sum);
+                data.setCardLevel(lvl);
+                data.setCardXp(0);
+                CardRank newRank = this.plugin.getRankRegistry().rankForLevel(lvl);
+                data.setRank(newRank);
                 this.plugin.getPlayerDataStore().save();
-                sender.sendMessage(Text.parse("<#4ADE80>› <#CBD5E1>Выдано <#FBBF24>" + target.getName() + ": " + card.getRank().display() + " <#CBD5E1>" + card.getName() + " ×" + count));
-                target.sendMessage(Text.parse("<#FBBF24>✦ <#CBD5E1>Карта добавлена в коллекцию: " + card.getRank().display() + " " + card.getName()));
+                RankDef def = this.plugin.getRankRegistry().get(newRank);
+                sender.sendMessage(Text.parse("<#4ADE80>› <#CBD5E1>Карта игрока <#FBBF24>" + target.getName() + " <#CBD5E1>теперь уровня <#FBBF24>" + lvl + " <#CBD5E1>ранга " + newRank.display() + " <#CBD5E1>" + def.title));
                 break;
             }
             case "coins": {
@@ -187,7 +204,7 @@ public class GuildAdminCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Команда доступна только игрокам."));
                     break;
                 }
-                this.plugin.getGuildGui().openCollection(player, 0);
+                this.plugin.getGuildGui().openCard(player);
                 break;
             }
             case "pack": {
@@ -197,7 +214,7 @@ public class GuildAdminCommand implements CommandExecutor, TabCompleter {
             }
             case "list": {
                 sender.sendMessage(Text.parse("<#FBBF24>Мобы (" + this.plugin.getMobRegistry().all().size() + "): <#CBD5E1>" + String.join(", ", this.plugin.getMobRegistry().ids())));
-                sender.sendMessage(Text.parse("<#FBBF24>Карты (" + this.plugin.getCardRegistry().all().size() + "): <#CBD5E1>" + String.join(", ", this.plugin.getCardRegistry().ids())));
+                sender.sendMessage(Text.parse("<#FBBF24>Ранги карты: <#CBD5E1>" + String.join(", ", Arrays.stream(CardRank.values()).map(CardRank::label).toList())));
                 sender.sendMessage(Text.parse("<#FBBF24>Квесты (" + this.plugin.getQuestRegistry().all().size() + "): <#CBD5E1>" + String.join(", ", this.plugin.getQuestRegistry().ids())));
                 break;
             }
@@ -216,12 +233,13 @@ public class GuildAdminCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin mob <id> [n] <#64748B>— <#CBD5E1>заспавнить монстров"));
         sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin boss <id> <#64748B>— <#CBD5E1>заспавнить босса"));
         sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin killall <#64748B>— <#CBD5E1>убрать всех кастомных монстров"));
-        sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin give <игрок> <карта> [n] <#64748B>— <#CBD5E1>выдать карту в коллекцию"));
+        sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin xp <игрок> <кол-во> <#64748B>— <#CBD5E1>начислить опыт личной карты"));
+        sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin level <игрок> <уровень> <#64748B>— <#CBD5E1>установить уровень и ранг карты"));
         sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin coins <игрок> <сумма> <#64748B>— <#CBD5E1>изменить монеты"));
         sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin quest <игрок> <id> <complete|reset|accept>"));
-        sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin gui <#64748B>— <#CBD5E1>открыть коллекцию карт"));
+        sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin gui <#64748B>— <#CBD5E1>открыть карту авантюриста"));
         sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin pack <#64748B>— <#CBD5E1>пересобрать ресурспак"));
-        sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin list <#64748B>— <#CBD5E1>список мобов, карт и квестов"));
+        sender.sendMessage(Text.parse(" <#38BDF8>/guildadmin list <#64748B>— <#CBD5E1>список мобов, рангов и квестов"));
         sender.sendMessage(Text.parse("<#64748B>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
     }
 
@@ -250,7 +268,7 @@ public class GuildAdminCommand implements CommandExecutor, TabCompleter {
                 }
                 return out;
             }
-            if (sub.equals("give") || sub.equals("coins") || sub.equals("quest")) {
+            if (sub.equals("xp") || sub.equals("level") || sub.equals("coins") || sub.equals("quest")) {
                 List<String> out = new ArrayList<>();
                 for (Player p : Bukkit.getOnlinePlayers()) {
                     if (p.getName().toLowerCase().startsWith(args[1].toLowerCase())) {
@@ -260,26 +278,14 @@ public class GuildAdminCommand implements CommandExecutor, TabCompleter {
                 return out;
             }
         }
-        if (args.length == 3) {
-            String sub = args[0].toLowerCase();
-            if (sub.equals("give")) {
-                List<String> out = new ArrayList<>();
-                for (String id : this.plugin.getCardRegistry().ids()) {
-                    if (id.startsWith(args[2].toLowerCase())) {
-                        out.add(id);
-                    }
+        if (args.length == 3 && args[0].equalsIgnoreCase("quest")) {
+            List<String> out = new ArrayList<>();
+            for (String id : this.plugin.getQuestRegistry().ids()) {
+                if (id.startsWith(args[2].toLowerCase())) {
+                    out.add(id);
                 }
-                return out;
             }
-            if (sub.equals("quest")) {
-                List<String> out = new ArrayList<>();
-                for (String id : this.plugin.getQuestRegistry().ids()) {
-                    if (id.startsWith(args[2].toLowerCase())) {
-                        out.add(id);
-                    }
-                }
-                return out;
-            }
+            return out;
         }
         if (args.length == 4 && args[0].equalsIgnoreCase("quest")) {
             return Arrays.asList("complete", "reset", "accept");
