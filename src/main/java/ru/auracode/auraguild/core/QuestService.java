@@ -277,6 +277,9 @@ public class QuestService {
         if (player == null || !player.isOnline() || !this.plugin.getConfig().getBoolean("guild.quests.actionbar-hud", true)) {
             return;
         }
+        if (this.plugin.getDialogService() != null && this.plugin.getDialogService().isOpen(player)) {
+            return;
+        }
         PlayerData data = this.plugin.getPlayerDataStore().get(player);
         QuestDef q = null;
         if (data.getTracked() != null && data.getActive().containsKey(data.getTracked())) {

@@ -15,6 +15,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Phantom;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.SmallFireball;
 import org.bukkit.entity.Zombie;
@@ -47,6 +48,10 @@ public class MobService {
         int ticks;
         UUID display;
         BossBar bar;
+        org.bukkit.World world;
+        double lastX;
+        double lastY;
+        double lastZ;
 
         Active(UUID uuid, MobDef def) {
             this.uuid = uuid;
@@ -66,9 +71,30 @@ public class MobService {
     }
 
     public void start() {
+        this.restoreLoaded();
         this.ticker = Bukkit.getScheduler().runTaskTimer(this.plugin, this::tick, 20L, 20L);
         int interval = Math.max(5, this.plugin.getConfig().getInt("spawning.interval-seconds", 25));
         this.spawner = Bukkit.getScheduler().runTaskTimer(this.plugin, this::autoSpawn, interval * 20L, interval * 20L);
+    }
+
+    private void restoreLoaded() {
+        for (org.bukkit.World world : Bukkit.getWorlds()) {
+            for (LivingEntity le : new ArrayList<>(world.getLivingEntities())) {
+                if (this.active.containsKey(le.getUniqueId()) || !this.isCustom(le)) {
+                    continue;
+                }
+                MobDef def = this.defOf(le);
+                if (def == null) {
+                    continue;
+                }
+                for (Entity passenger : new ArrayList<>(le.getPassengers())) {
+                    if (passenger instanceof ItemDisplay) {
+                        passenger.remove();
+                    }
+                }
+                this.setup(def, le);
+            }
+        }
     }
 
     public void shutdown() {
@@ -166,9 +192,19 @@ public class MobService {
         if (entity instanceof AbstractSkeleton sk) {
             sk.setShouldBurnInDay(false);
         }
+        if (entity instanceof Phantom ph) {
+            ph.setShouldBurnInDay(false);
+        }
+        if (entity.getEquipment() != null) {
+            entity.getEquipment().clear();
+        }
         entity.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, PotionEffect.INFINITE_DURATION, 0, false, false, false));
 
         Active active = new Active(entity.getUniqueId(), def);
+        active.world = entity.getWorld();
+        active.lastX = entity.getLocation().getX();
+        active.lastY = entity.getLocation().getY();
+        active.lastZ = entity.getLocation().getZ();
         ItemDisplay display = this.spawnSprite(entity, def);
         if (display != null) {
             active.display = display.getUniqueId();
@@ -253,10 +289,20 @@ public class MobService {
     private void tick() {
         for (Active a : new ArrayList<>(this.active.values())) {
             Entity raw = Bukkit.getEntity(a.uuid);
+            if (raw == null) {
+                if (a.world == null || a.world.isChunkLoaded((int) Math.floor(a.lastX) >> 4, (int) Math.floor(a.lastZ) >> 4)) {
+                    this.cleanup(a, false);
+                }
+                continue;
+            }
             if (!(raw instanceof LivingEntity entity) || !entity.isValid() || entity.isDead()) {
                 this.cleanup(a, false);
                 continue;
             }
+            a.world = entity.getWorld();
+            a.lastX = entity.getLocation().getX();
+            a.lastY = entity.getLocation().getY();
+            a.lastZ = entity.getLocation().getZ();
             a.ticks++;
             this.updateDisplay(a, entity);
             if (a.bar != null) {
@@ -308,7 +354,7 @@ public class MobService {
                 double dmg = Math.max(0.5, ab.damage);
                 boolean hit = false;
                 for (Player p : entity.getWorld().getPlayers()) {
-                    if (p.getLocation().distanceSquared(entity.getLocation()) <= radius * radius) {
+                    if (!p.isDead() && p.getLocation().distanceSquared(entity.getLocation()) <= radius * radius && entity.hasLineOfSight(p)) {
                         p.damage(dmg, entity);
                         hit = true;
                     }
@@ -324,8 +370,14 @@ public class MobService {
                     double ang = ThreadLocalRandom.current().nextDouble() * Math.PI * 2;
                     double dist = 3.0 + ThreadLocalRandom.current().nextDouble() * 3.0;
                     Location to = target.getLocation().clone().add(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
-                    Location dest = entity.getWorld().getHighestBlockYAt(to.getBlockX(), to.getBlockZ()) >= to.getBlockY()
-                            ? to : target.getLocation().clone();
+                    int bx = to.getBlockX();
+                    int bz = to.getBlockZ();
+                    int by = entity.getWorld().getHighestBlockYAt(bx, bz) + 1;
+                    Location dest = new Location(entity.getWorld(), bx + 0.5, by, bz + 0.5, entity.getLocation().getYaw(), 0f);
+                    if (dest.getBlock().isLiquid() || dest.clone().add(0, 1, 0).getBlock().isLiquid()
+                            || !dest.getBlock().isPassable() || !dest.clone().add(0, 1, 0).getBlock().isPassable()) {
+                        break;
+                    }
                     entity.getWorld().spawnParticle(Particle.PORTAL, entity.getLocation().add(0, 1, 0), 20, 0.4, 0.6, 0.4, 0.1);
                     entity.teleport(dest);
                     entity.getWorld().spawnParticle(Particle.PORTAL, dest.clone().add(0, 1, 0), 20, 0.4, 0.6, 0.4, 0.1);
@@ -400,6 +452,11 @@ public class MobService {
 
     public void handleDeath(LivingEntity entity, Player killer) {
         Active a = this.active.remove(entity.getUniqueId());
+        for (Entity passenger : new ArrayList<>(entity.getPassengers())) {
+            if (passenger instanceof ItemDisplay) {
+                passenger.remove();
+            }
+        }
         MobDef def = a != null ? a.def : this.defOf(entity);
         if (a != null) {
             this.cleanup(a, true);

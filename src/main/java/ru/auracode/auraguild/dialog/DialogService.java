@@ -141,7 +141,7 @@ public class DialogService {
                 }),
                 new DialogChoice("Как прокачать карту?", () -> this.openGuide(player)),
                 new DialogChoice("Уйти", () -> {
-                    player.sendMessage(Text.parse("<#64748B>Мастер кивает тебе вслед. <#CBD5E1>До встречи, {player}."));
+                    player.sendMessage(Text.parse("<#64748B>Мастер кивает тебе вслед. <#CBD5E1>До встречи, " + player.getName() + "."));
                     this.close(player);
                 })
         );
@@ -180,7 +180,7 @@ public class DialogService {
         StringBuilder sb = new StringBuilder();
         List<DialogChoice> choices = new ArrayList<>();
         if (active && complete) {
-            sb.append(story.complete == null || story.complete.isBlank() ? "Задание выполнено!" : story.complete);
+            sb.append("Цели задания закрыты. Сдай задание мастеру — и награда твоя.");
             sb.append(this.rewardLine(story));
             choices.add(new DialogChoice("Сдать задание", () -> this.turnInThen(player, story)));
         } else if (active) {

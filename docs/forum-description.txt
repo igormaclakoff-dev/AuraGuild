@@ -1,90 +1,92 @@
-[CENTER][SIZE=6][B][COLOR=#FBBF24]AuraGuild[/COLOR][/B][/SIZE]
-[SIZE=4][COLOR=#CBD5E1]Гильдия авантюристов: личная карта авантюриста ранга F с прокачкой до SSS+, NPC мастер гильдии с настоящим диалоговым окном над хотбаром, 19 квестов, 16 монстров и 5 боссов для Paper 1.21.x[/COLOR][/SIZE]
-[SIZE=2][COLOR=#9E9E9E]Студия AuraCode (IgMacla)
 
-Версия 1.3.0 · Paper 1.21.x · Java 21+ · Лицензия MIT[/COLOR][/SIZE][/CENTER]
+```bbcode
+[CENTER][SIZE=6][B][COLOR=#FBBF24]AuraGuild[/COLOR][/B][/SIZE]
+[SIZE=4][COLOR=#CBD5E1]Гильдия авантюристов: личная карта от ранга F до SSS+, мастер гильдии с окном диалога над хотбаром, 19 заданий, 11 монстров и 5 боссов для Paper 1.21.x[/COLOR][/SIZE]
+[SIZE=2][COLOR=#64748B]Студия AuraCode (IgMacla)
+Версия 1.4.0 · Paper 1.21.x · Java 21+ · Лицензия MIT[/COLOR][/SIZE][/CENTER]
 
 [HR][/HR]
-[CENTER][SIZE=5][B][COLOR=#FBBF24]Описание[/COLOR][/B][/SIZE][/CENTER]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Что это[/COLOR][/B][/SIZE][/CENTER]
 
-[COLOR=#E0E0E0]AuraGuild — это плагин гильдии авантюристов для ролевых Paper-серверов. Каждый игрок получает одну личную карту авантюриста ранга F, которая не занимает инвентарь и хранится в профиле. Выполняя задания гильдии и побеждая монстров, игрок копит опыт карты: растут её уровень, атака, защита и удача. Когда карта достигает нужного уровня, её ранг автоматически повышается — F → E → D → C → B → A → S → SS → SSS → SSS+. У каждого ранга своё уникальное горизонтальное удостоверение авантюриста 192×120: шапка с гербом и названием гильдии, серийный номер и звёзды класса, портретная рамка с эмблемой-печатью, поля ранга, титула, опыта и владельца, полоски ATK/DEF/LUCK, штрихкод, подпись и восковая печать; ранги F–B — цветные карточки-удостоверения, ранги A–SSS+ — пергаментные сертификаты с орнаментальной рамкой и фоновой схемой-компасом. Мастер гильдии — NPC, который при нажатии ПКМ открывает настоящее диалоговое окно над хотбаром (по технологиям MistersDialog): портрет, имя, печатающийся текст, мигающая стрелка и нумерованные ответы, выбираемые клавишами 1–9. Shift или F — далее. В мире обитают 16 кастомных монстров и 5 боссов с проработанными 3D-моделями (оружие, броня, плащи, рога, крылья, шипы, посохи, короны, хвосты), способностями и боссбарами. Внешний вид карточек, монстров и окна диалога задаётся ресурспаком AuraGuild-ResourcePack.zip, который плагин генерирует сам при запуске сервера.[/COLOR]
+[COLOR=#CBD5E1]AuraGuild превращает обычный RP-сервер в гильдию авантюристов. Каждый игрок получает личную карту ранга F: она хранится в профиле, не занимает инвентарь и растёт от заданий и побед над монстрами. На нужном уровне ранг повышается сам — F → E → D → C → B → A → S → SS → SSS → SSS+. Мастер гильдии — NPC, который открывает окно диалога над хотбаром. В мире ждут 19 заданий и 16 противников: 11 монстров и 5 боссов с процедурными 3D-моделями.[/COLOR]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Возможности[/COLOR][/B][/SIZE][/CENTER]
 
 [LIST]
-[*][B][COLOR=#38BDF8]Личная карта авантюриста[/COLOR][/B] — одна карта на игрока, без инвентаря: хранится в профиле (players.yml) и открывается меню /guild card. Старт — ранг F, 1-й уровень.
-[*][B][COLOR=#38BDF8]Прокачка и повышение ранга[/COLOR][/B] — задания и победы над монстрами дают опыт карты; каждый уровень повышает атаку, защиту и удачу; при достижении нужного уровня карты ранг повышается сам с уведомлением, титулом и звуком. Шкала рангов: F, E, D, C, B, A, S, SS, SSS, SSS+.
-[*][B][COLOR=#38BDF8]Уникальное удостоверение каждого ранга[/COLOR][/B] — плагин при запуске сервера рисует 10 горизонтальных карточек 192×120 card_f … card_sss_plus в стиле удостоверения авантюриста: шапка с гербом и названием гильдии, серийный номер и звёзды класса, портретная рамка с эмблемой-печатью, поля ранга, титула, опыта и владельца, полоски ATK/DEF/LUCK, штрихкод, подпись и восковая печать; F–B — цветные карточки, A–SSS+ — пергаментные сертификаты с орнаментом и схемой-компасом.
-[*][B][COLOR=#38BDF8]Меню карты[/COLOR][/B] — голова-фото владельца, крупная 3D-карта (масштаб 3.6) с текущим рангом, титулом, уровнем, опытом и прогресс-баром, характеристики, бонусы, следующий ранг и описание.
-[*][B][COLOR=#38BDF8]Диалоговое окно над хотбаром[/COLOR][/B] — как в MistersDialog: панель с портретом мастера, именем, печатающимся текстом, стрелкой «далее» и нумерованными ответами. Shift или F — пропустить печать/следующая страница, клавиши 1–9 (слоты хотбара) — выбор ответа, /guild answer <n> — запасной вариант. Диалог закрывается при отходе от NPC дальше 10 блоков.
-[*][B][COLOR=#38BDF8]NPC мастер гильдии[/COLOR][/B] — житель-кукла с выключенным ИИ, неуязвимый, с голограммой и масштабом; ставится командой /guildadmin npc и сохраняется в npc.yml.
-[*][B][COLOR=#38BDF8]19 квестов[/COLOR][/B] — 8 сюжетных (story_1–story_8), 6 ежедневных и 5 контрактов на боссов. Цели: убить моба, босса или любого босса. Награды: монеты (умножаются на удачу) и опыт карты; диалоги мастера, кулдауны и цепочка сюжета; прогресс отслеживается в actionbar.
-[*][B][COLOR=#38BDF8]16 кастомных монстров[/COLOR][/B] — гоблины-разведчики, воины, лучники, шаманы, хобгоблины, скелеты-лучники, лесные волки, орки-рубаки, громилы, тёмные маги, ледяные големы. У каждого своя проработанная 3D-модель из десятков элементов и отдельные текстуры (лицо, кожа, броня, ткань, кости, магия), характеристики, уровень, монеты и опыт карты.
-[*][B][COLOR=#38BDF8]Способности и боссы[/COLOR][/B] — SLAM (урон по области), HEAL (лечение), SUMMON (призыв миньонов), TELEPORT (рывок к цели), FIREBALL (огненный шар). Боссы hobgoblin_chief, orc_warlord, ancient_lich, ice_colossus и void_dragon имеют собственный боссбар.
-[*][B][COLOR=#38BDF8]Естественный спавн[/COLOR][/B] — настраиваемый спавн монстров вокруг игроков (частота, лимит на игрока, радиус, шанс); боссы по умолчанию спавнятся только вручную.
-[*][B][COLOR=#38BDF8]Оформление AuraCode[/COLOR][/B] — MiniMessage с HEX и &#RRGGBB, палитра: текст #CBD5E1, структура #64748B, инфо #38BDF8, успех #4ADE80, ошибка #F87171, акцент #FBBF24. Курсив не используется.
-[*][B][COLOR=#38BDF8]Полная настройка[/COLOR][/B] — ранги и прокачка в cards.yml, квесты в quests.yml, монстры в mobs.yml, основные параметры, диалог и сообщения — в config.yml.
-[*][B][COLOR=#38BDF8]Ресурспак генерируется автоматически[/COLOR][/B] — при запуске сервера плагин рисует 192×120-текстуры карт-удостоверений и 3D-модели монстров с текстурами, распаковывает шрифт окна диалога mm:dialog с портретом мастера, собирает AuraGuild-ResourcePack.zip (пути с /) и раздаёт его встроенным HTTP-сервером (порт 8124).
+[*][B][COLOR=#38BDF8]Личная карта авантюриста[/COLOR][/B] — одна на игрока, без инвентаря. Хранится в [COLOR=#CBD5E1]players.yml[/COLOR], открывается меню [COLOR=#CBD5E1]/guild card[/COLOR]. Старт — ранг F, уровень карты 1.
+[*][B][COLOR=#38BDF8]Прокачка и ранги[/COLOR][/B] — задания и победы дают опыт карты. Каждый уровень добавляет атаку, защиту и удачу; на нужном уровне ранг повышается сам — уведомление, титул, звук и заглавное сообщение.
+[*][B][COLOR=#38BDF8]10 удостоверений ранга[/COLOR][/B] — плагин при запуске рисует 10 карточек [COLOR=#CBD5E1]192×120[/COLOR] ([COLOR=#CBD5E1]card_f[/COLOR] … [COLOR=#CBD5E1]card_sss_plus[/COLOR]): герб и слово [COLOR=#CBD5E1]AURAGUILD[/COLOR], серийный номер и звёзды класса, рамка с эмблемой и печатью [COLOR=#CBD5E1]GUILD SEAL[/COLOR], поля [COLOR=#CBD5E1]RANK[/COLOR], [COLOR=#CBD5E1]EXP: QUESTS[/COLOR], [COLOR=#CBD5E1]OWNER: MEMBER[/COLOR], [COLOR=#CBD5E1]WORLD: GUILD[/COLOR], полоски [COLOR=#CBD5E1]ATK/DEF/LUCK[/COLOR], штрихкод, подпись и восковая печать. Ранги F–B — цветные карточки, A–SSS+ — пергаментные сертификаты с орнаментальной рамкой и схемой-компасом. Надписи на карточках английские: так их печатает генератор; [COLOR=#CBD5E1]MEMBER[/COLOR] и [COLOR=#CBD5E1]GUILD[/COLOR] — заглушки, а не данные игрока.
+[*][B][COLOR=#38BDF8]Меню карты[/COLOR][/B] — голова-фото владельца, крупная модель карты (масштаб 5.4), ранг, титул, уровень, опыт с прогресс-баром, характеристики, бонусы, следующий ранг и описание.
+[*][B][COLOR=#38BDF8]Бонусы карты[/COLOR][/B] — атака добавляет урон по кастомным монстрам (+0.25 за единицу), защита снижает получаемый от них урон (0.4% за единицу, максимум 60%), удача умножает монеты (+0.5% за единицу). Опыт карты умножается отдельным [COLOR=#CBD5E1]xp-multiplier[/COLOR] (2.0), а не удачей.
+[*][B][COLOR=#38BDF8]Окно диалога над хотбаром[/COLOR][/B] — собственный шрифт [COLOR=#CBD5E1]mm:dialog[/COLOR], подход в духе MistersDialog: портрет мастера, имя, печатающийся текст, мигающая стрелка и нумерованные ответы (не больше четырёх). [B]Shift[/B] или [B]F[/B] — пропустить печать или листнуть дальше, клавиши [B]1–4[/B] (слоты хотбара) — выбрать ответ, [COLOR=#CBD5E1]/guild answer <n>[/COLOR] — запасной вариант. Отошёл от NPC дальше 10 блоков — окно закрылось.
+[*][B][COLOR=#38BDF8]NPC мастер гильдии[/COLOR][/B] — житель-библиотекарь с выключенным ИИ, неуязвимый, с голограммой и масштабом 1.15. ПКМ открывает диалог. Ставится командой [COLOR=#CBD5E1]/guildadmin npc[/COLOR] и сохраняется в [COLOR=#CBD5E1]npc.yml[/COLOR].
+[*][B][COLOR=#38BDF8]19 заданий[/COLOR][/B] — 8 сюжетных ([COLOR=#CBD5E1]story_1[/COLOR]–[COLOR=#CBD5E1]story_8[/COLOR]), 6 ежедневных и 5 контрактов на боссов. Цели: [COLOR=#CBD5E1]KILL_MOB[/COLOR], [COLOR=#CBD5E1]KILL_BOSS[/COLOR], [COLOR=#CBD5E1]KILL_ANY[/COLOR]. Награды: монеты (умножаются на удачу) и опыт карты (умножается на [COLOR=#CBD5E1]xp-multiplier[/COLOR]). У мастера свои реплики на взятие, прогресс и сдачу. Взятое задание не истекает: после сдачи ежедневный заказ перезаряжается 20 часов, контракт на босса — 1 час.
+[*][B][COLOR=#38BDF8]11 монстров и 5 боссов[/COLOR][/B] — гоблины-разведчики, воины, лучники и шаманы, хобгоблины, скелеты-лучники, лесные волки, орки-рубаки, громилы, тёмные маги, ледяные големы; боссы [COLOR=#CBD5E1]hobgoblin_chief[/COLOR], [COLOR=#CBD5E1]orc_warlord[/COLOR], [COLOR=#CBD5E1]ancient_lich[/COLOR], [COLOR=#CBD5E1]ice_colossus[/COLOR] и [COLOR=#CBD5E1]void_dragon[/COLOR]. У каждого — процедурная 3D-модель на [COLOR=#CBD5E1]ItemDisplay[/COLOR], свои характеристики, уровень, монеты и опыт карты, а также способности [COLOR=#CBD5E1]SLAM[/COLOR], [COLOR=#CBD5E1]HEAL[/COLOR], [COLOR=#CBD5E1]SUMMON[/COLOR], [COLOR=#CBD5E1]TELEPORT[/COLOR], [COLOR=#CBD5E1]FIREBALL[/COLOR]. У боссов свой боссбар.
+[*][B][COLOR=#38BDF8]Естественный спавн[/COLOR][/B] — настраивается в [COLOR=#CBD5E1]spawning.*[/COLOR]: частота, лимит на игрока, радиус, шанс. По умолчанию монстры появляются в мире [COLOR=#CBD5E1]world[/COLOR], боссы — только вручную.
+[*][B][COLOR=#38BDF8]Оформление AuraCode[/COLOR][/B] — MiniMessage с HEX и [COLOR=#CBD5E1]&#RRGGBB[/COLOR]. Палитра: текст [COLOR=#CBD5E1]#CBD5E1[/COLOR], структура [COLOR=#64748B]#64748B[/COLOR], инфо [COLOR=#38BDF8]#38BDF8[/COLOR], успех [COLOR=#4ADE80]#4ADE80[/COLOR], ошибка [COLOR=#F87171]#F87171[/COLOR], акцент [COLOR=#FBBF24]#FBBF24[/COLOR]. Курсив не используется.
+[*][B][COLOR=#38BDF8]Настройка[/COLOR][/B] — ранги и прокачка в [COLOR=#CBD5E1]cards.yml[/COLOR], задания в [COLOR=#CBD5E1]quests.yml[/COLOR], противники в [COLOR=#CBD5E1]mobs.yml[/COLOR], основные параметры, диалог, NPC и сообщения — в [COLOR=#CBD5E1]config.yml[/COLOR].
+[*][B][COLOR=#38BDF8]Ресурспак собирается сам[/COLOR][/B] — при запуске сервера плагин рисует 10 карточек [COLOR=#CBD5E1]192×120[/COLOR] и 16 моделей с текстурами, готовит портрет мастера и шрифт [COLOR=#CBD5E1]mm:dialog[/COLOR], упаковывает [COLOR=#CBD5E1]AuraGuild-ResourcePack.zip[/COLOR] и раздаёт его встроенным HTTP-сервером (порт [COLOR=#CBD5E1]8124[/COLOR] по умолчанию).
 [/LIST]
 
 [HR][/HR]
-[CENTER][SIZE=5][B][COLOR=#FBBF24]Как это работает[/COLOR][/B][/SIZE][/CENTER]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Как начать[/COLOR][/B][/SIZE][/CENTER]
 
 [LIST=1]
-[*]Игрок заходит на сервер и получает личную карту авантюриста ранга F (уровень 1).
-[*]Подходит к мастеру гильдии и нажимает ПКМ — открывается диалоговое окно над хотбаром.
-[*]В диалоге берёт сюжетное, ежедневное задание или контракт на босса и сдаёт его там же.
+[*]Игрок заходит на сервер и получает личную карту авантюриста ранга F (уровень карты 1).
+[*]Подходит к мастеру гильдии и нажимает ПКМ — открывается окно диалога над хотбаром. То же окно открывает команда [COLOR=#CBD5E1]/guild[/COLOR].
+[*]В диалоге берёт сюжетное задание, ежедневный заказ или контракт на босса и сдаёт его там же.
 [*]За задания и победы над монстрами карта получает опыт: уровень растёт, характеристики увеличиваются.
-[*]При достижении нужного уровня карты ранг повышается сам — приходит уведомление, титул и звук; текстура карты в меню меняется на текстуру нового ранга.
+[*]На нужном уровне ранг повышается сам — приходят уведомление, титул, звук и заглавное сообщение; в меню показывается удостоверение нового ранга.
 [/LIST]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Команды[/COLOR][/B][/SIZE][/CENTER]
 
 [LIST]
-[*][B][COLOR=#38BDF8]/guild[/COLOR][/B] — открыть диалоговое окно мастера гильдии
-[*][B][COLOR=#38BDF8]/guild card[/COLOR][/B] — открыть личную карту авантюриста (меню)
+[*][B][COLOR=#38BDF8]/guild[/COLOR][/B] — открыть диалог мастера гильдии
+[*][B][COLOR=#38BDF8]/guild menu[/COLOR][/B] — то же, что [COLOR=#CBD5E1]/guild[/COLOR]
+[*][B][COLOR=#38BDF8]/guild card[/COLOR][/B] — открыть личную карту авантюриста
 [*][B][COLOR=#38BDF8]/guild stats[/COLOR][/B] — характеристики, опыт и ранг карты в чате
-[*][B][COLOR=#38BDF8]/guild quests[/COLOR][/B] — задания гильдии в диалоговом окне
-[*][B][COLOR=#38BDF8]/guild story[/COLOR][/B] — текущее сюжетное задание
+[*][B][COLOR=#38BDF8]/guild quests[/COLOR][/B] — текущее сюжетное задание и списки заказов в диалоге
+[*][B][COLOR=#38BDF8]/guild story[/COLOR][/B] — открыть сюжетную линию в диалоге заданий
 [*][B][COLOR=#38BDF8]/guild track <id>[/COLOR][/B] — отслеживать задание в actionbar
-[*][B][COLOR=#38BDF8]/guild talk[/COLOR][/B] — поговорить с мастером гильдии
-[*][B][COLOR=#38BDF8]/guild pack [toggle][/COLOR][/B] — отправить ресурспак / переключить автозагрузку при входе
+[*][B][COLOR=#38BDF8]/guild talk[/COLOR][/B] — проверить NPC и открыть диалог мастера
+[*][B][COLOR=#38BDF8]/guild pack [toggle][/COLOR][/B] — отправить ресурспак или включить автозагрузку при входе
 [*][B][COLOR=#38BDF8]/guild answer <n>[/COLOR][/B] — выбрать ответ №n в открытом диалоге
-[*][B][COLOR=#38BDF8]/guild close[/COLOR][/B] — закрыть диалог и меню
+[*][B][COLOR=#38BDF8]/guild close[/COLOR][/B] — закрыть диалог и открытое меню
 [*][B][COLOR=#38BDF8]/guild help[/COLOR][/B] — справка по командам
-[*][B][COLOR=#38BDF8]/guildadmin reload[/COLOR][/B] — перечитать конфигурацию и контент
+[*][B][COLOR=#38BDF8]/guildadmin reload[/COLOR][/B] — перечитать настройки, контент и данные; пересобрать пак и NPC
 [*][B][COLOR=#38BDF8]/guildadmin npc[/COLOR][/B] — поставить мастера гильдии на свою позицию
-[*][B][COLOR=#38BDF8]/guildadmin mob <id> [кол-во][/COLOR][/B] — заспавнить кастомных монстров
-[*][B][COLOR=#38BDF8]/guildadmin boss <id>[/COLOR][/B] — заспавнить босса
+[*][B][COLOR=#38BDF8]/guildadmin mob <id> [кол-во][/COLOR][/B] — призвать кастомных монстров (до 20)
+[*][B][COLOR=#38BDF8]/guildadmin boss <id>[/COLOR][/B] — призвать босса
 [*][B][COLOR=#38BDF8]/guildadmin killall[/COLOR][/B] — убрать всех кастомных монстров и боссов
-[*][B][COLOR=#38BDF8]/guildadmin xp <игрок> <кол-во>[/COLOR][/B] — начислить опыт личной карты
+[*][B][COLOR=#38BDF8]/guildadmin xp <игрок> <кол-во>[/COLOR][/B] — начислить опыт карты
 [*][B][COLOR=#38BDF8]/guildadmin level <игрок> <уровень>[/COLOR][/B] — установить уровень и пересчитать ранг карты
 [*][B][COLOR=#38BDF8]/guildadmin coins <игрок> <сумма>[/COLOR][/B] — изменить монеты игрока
-[*][B][COLOR=#38BDF8]/guildadmin quest <игрок> <id> <complete|reset|accept>[/COLOR][/B] — управление заданиями игрока
+[*][B][COLOR=#38BDF8]/guildadmin quest <игрок> <id> <complete|reset|accept>[/COLOR][/B] — выдать, закрыть или сбросить задание игрока
 [*][B][COLOR=#38BDF8]/guildadmin gui[/COLOR][/B] — открыть карту авантюриста
 [*][B][COLOR=#38BDF8]/guildadmin pack[/COLOR][/B] — пересобрать ресурспак
-[*][B][COLOR=#38BDF8]/guildadmin list[/COLOR][/B] — список id мобов, рангов и квестов
+[*][B][COLOR=#38BDF8]/guildadmin list[/COLOR][/B] — список id монстров, рангов и квестов
 [/LIST]
 
-[COLOR=#E0E0E0]Алиасы: /guild — g, гильдия, ag; /guildadmin — ga, gadmin, guildadm. Управление в диалоге: Shift или F — пропустить печать/далее, клавиши 1–9 или прокрутка по слотам хотбара — выбор ответа, /guild answer <n> — альтернатива; отход от NPC дальше 10 блоков закрывает диалог.[/COLOR]
+[COLOR=#CBD5E1]Алиасы: [COLOR=#CBD5E1]/guild[/COLOR] — g, гильдия, ag; [COLOR=#CBD5E1]/guildadmin[/COLOR] — ga, gadmin, guildadm. В диалоге ответы выбираются клавишами 1–4 (слоты хотбара) или командой [COLOR=#CBD5E1]/guild answer <n>[/COLOR].[/COLOR]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Права[/COLOR][/B][/SIZE][/CENTER]
 
 [LIST]
 [*][B][COLOR=#38BDF8]auraguild.use[/COLOR][/B] — доступ к команде /guild, личной карте, квестам и ресурспаку (по умолчанию true)
-[*][B][COLOR=#38BDF8]auraguild.admin[/COLOR][/B] — администрирование: NPC, монстры, боссы, прокачка карты, квесты, перезагрузка (по умолчанию op)
+[*][B][COLOR=#38BDF8]auraguild.admin[/COLOR][/B] — администрирование: NPC, монстры, боссы, прокачка карты, квесты, ресурспак, перезагрузка (по умолчанию op)
 [/LIST]
 
 [HR][/HR]
-[CENTER][SIZE=5][B][COLOR=#FBBF24]Ранги и прокачка карты[/COLOR][/B][/SIZE][/CENTER]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Ранги и прокачка[/COLOR][/B][/SIZE][/CENTER]
 
-[COLOR=#E0E0E0]Параметры прокачки в секции card файла cards.yml: base-xp (опыт для перехода с 1-го уровня на 2-й, по умолчанию 50), step-xp (прирост требуемого опыта за уровень, 20), xp-multiplier (множитель получаемого опыта, 2.0), per-level.attack/defense/luck (прибавка характеристик за уровень: 2.0/1.0/0.5).[/COLOR]
+[COLOR=#CBD5E1]Параметры в секции card файла cards.yml: base-xp (опыт для перехода с 1-го уровня на 2-й, по умолчанию 50), step-xp (прирост требуемого опыта за уровень, 20), xp-multiplier (множитель получаемого опыта, 2.0), per-level.attack/defense/luck (прибавка характеристик за уровень: 2.0/1.0/0.5).[/COLOR]
 
 [LIST]
-[*][B][COLOR=#9CA3AF]F[/COLOR][/B] — уровень 1, титул «Новичок»
+[*][B][COLOR=#9CA3AF]F[/COLOR][/B] — уровень 1, «Новичок»
 [*][B][COLOR=#4ADE80]E[/COLOR][/B] — уровень 3, «Искатель приключений»
 [*][B][COLOR=#38BDF8]D[/COLOR][/B] — уровень 5, «Бронзовый авантюрист»
 [*][B][COLOR=#3B82F6]C[/COLOR][/B] — уровень 8, «Серебряный авантюрист»
@@ -99,7 +101,7 @@
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Квесты[/COLOR][/B][/SIZE][/CENTER]
 
-[COLOR=#E0E0E0]quests.yml содержит 19 заданий: 8 сюжетных (story_1 Первое поручение → story_2 Гоблинский дозор → story_3 Шаманы у ручья → story_4 Кровожадный Хобгоблин → story_5 Оркский рубеж → story_6 Вождь орков Громад → story_7 Тени древних → story_8 Дракон Пустоты), 6 ежедневных (daily_goblins, daily_archers, daily_shamans, daily_orcs, daily_boss, daily_skeletons) и 5 контрактов на боссов (bounty_hobgoblin, bounty_warlord, bounty_lich, bounty_colossus, bounty_dragon). Типы целей: KILL_MOB, KILL_BOSS, KILL_ANY. Награды: монеты (умножаются на удачу) и опыт личной карты. Активное задание отслеживается в actionbar.[/COLOR]
+[COLOR=#CBD5E1]quests.yml содержит 19 заданий: 8 сюжетных (story_1 «Первое поручение» → story_2 «Гоблинский дозор» → story_3 «Шаманы у ручья» → story_4 «Кровожадный Хобгоблин» → story_5 «Оркский рубеж» → story_6 «Вождь клана Громад» → story_7 «Тени древних» → story_8 «Дракон Пустоты»), 6 ежедневных (daily_goblins, daily_archers, daily_shamans, daily_orcs, daily_boss, daily_skeletons) и 5 контрактов на боссов (bounty_hobgoblin, bounty_warlord, bounty_lich, bounty_colossus, bounty_dragon). Типы целей: KILL_MOB, KILL_BOSS, KILL_ANY. Активных заданий — не больше 6. Ежедневный заказ после сдачи перезаряжается 20 часов, контракт на босса — 1 час; взятое задание не истекает.[/COLOR]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Монстры и боссы[/COLOR][/B][/SIZE][/CENTER]
@@ -112,55 +114,51 @@
 [*]hobgoblin — Хобгоблин-громила (VINDICATOR, ур. 4)
 [*]skeleton_archer — Скелет-лучник (SKELETON, ур. 3)
 [*]forest_wolf — Лесной волк (WOLF, ур. 2)
-[*]orc_warrior — Орк-рубака (VINDICATOR, ур. 5)
-[*]orc_brute — Орк-громила (RAVAGER, ур. 5)
-[*]dark_mage — Тёмный маг (EVOKER, ур. 5)
-[*]ice_golem — Ледяной голем (VINDICATOR, ур. 6)
-[*]hobgoblin_chief — Кровожадный Хобгоблин (VINDICATOR, ур. 6, БОСС)
-[*]orc_warlord — Вождь орков Громад (VINDICATOR, ур. 8, БОСС)
-[*]ancient_lich — Древний Лич Ксарот (WITHER_SKELETON, ур. 9, БОСС)
-[*]ice_colossus — Ледяной Колосс (VINDICATOR, ур. 10, БОСС)
-[*]void_dragon — Дракон Пустоты (PHANTOM, ур. 12, БОСС)
+[*]orc_warrior — Орк-рубака (VINDICATOR, ур. 6)
+[*]orc_brute — Орк-громила (RAVAGER, ур. 7)
+[*]dark_mage — Тёмный маг (EVOKER, ур. 7)
+[*]ice_golem — Ледяной голем (VINDICATOR, ур. 8)
+[*]hobgoblin_chief — Кровожадный Хобгоблин (VINDICATOR, ур. 5, БОСС)
+[*]orc_warlord — Вождь клана Громад (VINDICATOR, ур. 9, БОСС)
+[*]ancient_lich — Древний Лич Ксарот (WITHER_SKELETON, ур. 12, БОСС)
+[*]ice_colossus — Ледяной Колосс (VINDICATOR, ур. 14, БОСС)
+[*]void_dragon — Дракон Пустоты (PHANTOM, ур. 18, БОСС)
 [/LIST]
 
-[COLOR=#E0E0E0]Каждый монстр настраивается в mobs.yml: name, base, sprite, scale, health, damage, speed, xp (опыт карты), coins, level, boss, bossbar, abilities.[/COLOR]
+[COLOR=#CBD5E1]Каждый противник настраивается в mobs.yml: name, base, sprite, scale, health, damage, speed, xp (опыт карты), coins, level, boss, bossbar, abilities.[/COLOR]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Ресурспак[/COLOR][/B][/SIZE][/CENTER]
 
-[COLOR=#E0E0E0]Плагин сам генерирует ресурспак AuraGuild-ResourcePack.zip при запуске сервера: рисует 10 карточек-удостоверений 192×120 и 3D-модели всех 16 монстров и боссов (элементы models/item/mob_*.json и отдельные текстуры mob_*_*.png), распаковывает шрифт окна диалога mm:dialog (панель, портрет мастера, глифы) в assets/mm, собирает items/*.json и models/item/*.json, кладёт распакованный пак и ZIP в plugins/AuraGuild/, поднимает встроенный HTTP-сервер и раздаёт архив игрокам. При сборке плагина ресурспак не создаётся. Автозагрузка при входе включается командой /guild pack toggle; загрузить сразу — /guild pack; вручную архив приложен к Releases. Настройки раздачи: секция resource-pack в config.yml (enabled, auto-load-on-join, required, prompt, url, public-host, http.host, http.port — по умолчанию 8124, http.path). Без ресурспака плагин работает, но карточки рангов, монстры и окно диалога требуют пак.[/COLOR]
+[COLOR=#CBD5E1]Плагин сам собирает ресурспак AuraGuild-ResourcePack.zip при запуске сервера: рисует 10 карточек-удостоверений 192×120 и 3D-модели всех 16 противников (элементы models/item/mob_*.json и отдельные текстуры mob_*_*.png), готовит портрет мастера и шрифт окна диалога mm:dialog в assets/mm, собирает items/*.json и models/item/*.json, кладёт распакованный пак и ZIP в plugins/AuraGuild/ и раздаёт архив игрокам встроенным HTTP-сервером. При сборке плагина ресурспак не создаётся. Автозагрузку при входе каждый игрок один раз включает командой /guild pack toggle; отправить пак сразу — /guild pack; вручную архив приложен к Releases. Настройки раздачи: секция resource-pack в config.yml (enabled, auto-load-on-join, required, prompt, url, public-host, http.host, http.port — по умолчанию 8124, http.path). Без ресурспака механика работает полностью, но карточки рангов, 3D-модели и окно диалога корректно отображаются только с пакетом.[/COLOR]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Установка[/COLOR][/B][/SIZE][/CENTER]
 
 [LIST=1]
-[*]Скачайте AuraGuild-1.3.0.jar из раздела Releases.
+[*]Скачайте AuraGuild-1.4.0.jar из раздела Releases.
 [*]Положите jar в папку plugins вашего Paper-сервера.
-[*]Перезапустите сервер — плагин создаст plugins/AuraGuild/config.yml, cards.yml, quests.yml, mobs.yml и сгенерирует ресурспак plugins/AuraGuild/AuraGuild-ResourcePack.zip.
+[*]Перезапустите сервер — плагин создаст plugins/AuraGuild/config.yml, cards.yml, quests.yml, mobs.yml и соберёт ресурспак plugins/AuraGuild/AuraGuild-ResourcePack.zip.
 [*]Поставьте мастера гильдии командой /guildadmin npc (позиция сохранится в npc.yml).
 [*]При необходимости задайте public-host и порт 8124 в секции resource-pack и настройте контент.
-[*]Игроки включают автозагрузку пакета командой /guild pack toggle — при следующем входе ресурспак загрузится автоматически.
+[*]Игроки один раз включают автозагрузку командой /guild pack toggle — при следующем входе пак придёт сам.
 [/LIST]
 
-[COLOR=#E0E0E0]Обновление с 1.0.0 (гача-версии): удалите старые plugins/AuraGuild/cards.yml, config.yml, quests.yml, mobs.yml, resourcepack/ и AuraGuild-ResourcePack.zip (или всю папку plugins/AuraGuild, сохранив при необходимости players.yml), затем запустите сервер.[/COLOR]
+[COLOR=#CBD5E1]Обновление с 1.0.0 (гача-версии): удалите старые plugins/AuraGuild/cards.yml, config.yml, quests.yml, mobs.yml, resourcepack/ и AuraGuild-ResourcePack.zip (или всю папку plugins/AuraGuild, сохранив при необходимости players.yml), затем запустите сервер.[/COLOR]
 
 [HR][/HR]
-[CENTER][SIZE=5][B][COLOR=#FBBF24]Требования[/COLOR][/B][/SIZE][/CENTER]
+[CENTER][SIZE=5][B][COLOR=#FBBF24]Требования и сборка[/COLOR][/B][/SIZE][/CENTER]
 
 [LIST]
 [*]Paper 1.21.x (api-version 1.21)
 [*]Java 21+
-[*]Клиент Minecraft 1.21.7 для ресурспака
-[*]Мягкие зависимости: нет
+[*]Клиент Minecraft 1.21.7 для ресурспака (pack_format 46 — проверьте совместимость со своей версией клиента)
 [/LIST]
-
-[HR][/HR]
-[CENTER][SIZE=5][B][COLOR=#FBBF24]Сборка из исходников[/COLOR][/B][/SIZE][/CENTER]
 
 [CODE]gradle build[/CODE]
 
-[COLOR=#E0E0E0]Готовый jar появится в build/libs/AuraGuild-1.3.0.jar. Ресурспак при сборке не создаётся — плагин генерирует его при запуске сервера.[/COLOR]
+[COLOR=#CBD5E1]Готовый jar появится в build/libs/AuraGuild-1.4.0.jar. Ресурспак при сборке не создаётся — плагин собирает его при запуске сервера.[/COLOR]
 
 [HR][/HR]
-[CENTER][COLOR=#9E9E9E]Исходный код: [URL='https://github.com/igormaclakoff-dev/AuraGuild']GitHub - igormaclakoff-dev/AuraGuild: Плагин для Paper 1.21.x: гильдия авантюристов — личная карта авантюриста ранга F с прокачкой до SSS+, NPC мастер гильдии с диалоговым окном над хотбаром, квесты, монстры и боссы. Студия AuraCode (IgMacla).[/URL]
-Сделано студией [B][COLOR=#FBBF24]AuraCode[/COLOR][/B] (IgMacla) с ❤️[/COLOR][/CENTER]
+[CENTER][COLOR=#64748B]Исходный код: [URL='https://github.com/igormaclakoff-dev/AuraGuild']GitHub — igormaclakoff-dev/AuraGuild[/URL]
+Сделано студией [B][COLOR=#FBBF24]AuraCode[/COLOR][/B] (IgMacla)[/COLOR][/CENTER]

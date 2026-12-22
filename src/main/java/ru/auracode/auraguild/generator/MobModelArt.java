@@ -92,7 +92,7 @@ public final class MobModelArt {
 
     static void rot(Cube c, String axis, double angle, double ox, double oy, double oz) {
         c.rotAxis = axis;
-        c.rotAngle = angle;
+        c.rotAngle = Math.max(-45.0, Math.min(45.0, angle));
         c.ox = ox;
         c.oy = oy;
         c.oz = oz;

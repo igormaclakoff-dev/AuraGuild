@@ -104,8 +104,12 @@ public class ResourcePackService implements Listener {
         long ms = System.currentTimeMillis() - start;
         this.plugin.getLogger().info("Ресурспак сгенерирован за " + ms + " мс: " + this.zipFile.getName()
                 + " (" + this.zipFile.length() + " Б, SHA-1 " + hex(this.sha1) + ")");
-        this.plugin.getLogger().info("Ресурспак доступен игрокам по адресу: " + this.url);
-        return true;
+        if (this.ready) {
+            this.plugin.getLogger().info("Ресурспак доступен игрокам по адресу: " + this.url);
+        } else {
+            this.plugin.getLogger().warning("Ресурспак не раздаётся: проверьте resource-pack.http.port и resource-pack.url.");
+        }
+        return this.ready;
     }
 
     private void startHttp() {
@@ -123,22 +127,20 @@ public class ResourcePackService implements Listener {
             publicHost = detectHost();
         }
         this.url = "http://" + publicHost + ":" + port + path;
-        if ("127.0.0.1".equals(publicHost) || "localhost".equalsIgnoreCase(publicHost)) {
-            this.plugin.getLogger().warning("resource-pack.public-host не задан — используется " + publicHost
-                    + ". Игроки с других компьютеров не смогут скачать пак: укажите IP или домен сервера.");
+        if (isPrivateHost(publicHost)) {
+            this.plugin.getLogger().warning("resource-pack.public-host не задан или указывает на локальный/приватный адрес " + publicHost
+                    + ". Игроки с других компьютеров не смогут скачать пак: укажите внешний IP или домен сервера.");
         }
         try {
             this.httpServer = HttpServer.create(new InetSocketAddress(host, port), 0);
             this.httpServer.createContext(path, this::handleHttp);
-            this.httpExecutor = Executors.newSingleThreadExecutor(r -> {
-                Thread t = new Thread(r, "AuraGuild-ResourcePack-HTTP");
-                t.setDaemon(true);
-                return t;
-            });
+            this.httpExecutor = Executors.newVirtualThreadPerTaskExecutor();
             this.httpServer.setExecutor(this.httpExecutor);
             this.httpServer.start();
         } catch (Exception e) {
             this.httpServer = null;
+            this.ready = false;
+            this.url = "";
             this.plugin.getLogger().log(Level.WARNING, "Не удалось запустить HTTP-сервер ресурспака на " + host + ":" + port
                     + " — проверьте resource-pack.http.port и resource-pack.url", e);
         }
@@ -176,6 +178,7 @@ public class ResourcePackService implements Listener {
             exchange.getResponseHeaders().set("Content-Type", "application/zip");
             exchange.getResponseHeaders().set("Cache-Control", "no-cache");
             if ("HEAD".equalsIgnoreCase(method)) {
+                exchange.getResponseHeaders().set("Content-Length", String.valueOf(data.length));
                 exchange.sendResponseHeaders(200, -1);
                 return;
             }
@@ -188,6 +191,27 @@ public class ResourcePackService implements Listener {
         } finally {
             exchange.close();
         }
+    }
+
+    private static boolean isPrivateHost(String host) {
+        if (host == null) {
+            return true;
+        }
+        String h = host.toLowerCase();
+        if (h.equals("localhost") || h.equals("127.0.0.1") || h.startsWith("127.") || h.startsWith("10.") || h.startsWith("192.168.")) {
+            return true;
+        }
+        if (h.startsWith("172.")) {
+            String[] parts = h.split("\\.");
+            if (parts.length == 4) {
+                try {
+                    int second = Integer.parseInt(parts[1]);
+                    return second >= 16 && second <= 31;
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        return false;
     }
 
     private String detectHost() {

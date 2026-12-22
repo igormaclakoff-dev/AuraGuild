@@ -132,7 +132,12 @@ public final class AuraGuild extends JavaPlugin {
     public void reloadPlugin() {
         this.reloadConfig();
         this.loadContent();
+        this.playerDataStore.save();
         this.playerDataStore.load();
+        if (this.questService != null) {
+            this.questService.stopHudTask();
+            this.questService.startHudTask();
+        }
         this.resourcePack.reload();
         this.npcService.load();
     }

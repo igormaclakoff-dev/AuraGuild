@@ -9,6 +9,9 @@ import ru.auracode.auraguild.model.PlayerData;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -24,7 +27,7 @@ public class PlayerDataStore {
     }
 
     public void load() {
-        this.cache.clear();
+        // Кэш онлайн-игроков не очищаем: reload не должен затирать живой прогресс.
         if (!this.file.exists()) {
             return;
         }
@@ -73,7 +76,7 @@ public class PlayerDataStore {
                 }
             }
             data.setTracked(s.getString("tracked", null));
-            this.cache.put(uuid, data);
+            this.cache.putIfAbsent(uuid, data);
         }
     }
 
@@ -128,7 +131,13 @@ public class PlayerDataStore {
             if (parent != null && !parent.exists()) {
                 parent.mkdirs();
             }
-            yaml.save(this.file);
+            File tmp = new File(parent, this.file.getName() + ".tmp");
+            yaml.save(tmp);
+            try {
+                Files.move(tmp.toPath(), this.file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tmp.toPath(), this.file.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             this.plugin.getLogger().warning("Не удалось сохранить players.yml: " + e.getMessage());
         }

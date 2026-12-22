@@ -1,6 +1,7 @@
 package ru.auracode.auraguild.listeners;
 
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -38,13 +39,6 @@ public class PlayerListener implements Listener {
             player.sendMessage(Text.parse(" <#CBD5E1>Команды: <#38BDF8>/guild<#CBD5E1>, <#38BDF8>/guild card<#CBD5E1>, <#38BDF8>/guild quests<#CBD5E1>, <#38BDF8>/guild stats<#CBD5E1>."));
             player.sendMessage(Text.parse("<#64748B>━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"));
         }, 30L);
-        if (this.plugin.getResourcePack().isAuto(player)) {
-            this.plugin.getServer().getScheduler().runTaskLater(this.plugin, () -> {
-                if (player.isOnline()) {
-                    this.plugin.getResourcePack().send(player);
-                }
-            }, 40L);
-        }
     }
 
     @EventHandler
@@ -55,6 +49,9 @@ public class PlayerListener implements Listener {
 
     @EventHandler
     public void onInteract(PlayerInteractEntityEvent event) {
+        if (event.getHand() != EquipmentSlot.HAND) {
+            return;
+        }
         if (!this.plugin.getNpcService().isNpc(event.getRightClicked())) {
             return;
         }
