@@ -84,6 +84,7 @@ public final class ResourcePackGenerator {
             writeModelJson(new File(modelsDir, name + ".json"), name);
             count++;
         }
+        installCardFont(packDir, texDir);
         for (MobDef mob : mobs) {
             String sprite = mob.displaySprite();
             MobModelArt.generate(mob, texDir, modelsDir, itemsDir, NAMESPACE);
@@ -98,6 +99,40 @@ public final class ResourcePackGenerator {
         }
         zipDirectory(packDir, zipFile);
         return zipFile;
+    }
+
+    private static void installCardFont(File packDir, File texDir) throws IOException {
+        File fontFile = new File(packDir, "assets" + File.separator + "mm" + File.separator + "font" + File.separator + "dialog.json");
+        File fontTexDir = new File(packDir, "assets" + File.separator + "mm" + File.separator + "textures" + File.separator + "font" + File.separator + "dialog");
+        if (!fontFile.exists()) {
+            throw new IOException("Не найден assets/mm/font/dialog.json для глифов карточек");
+        }
+        fontTexDir.mkdirs();
+        String json = new String(Files.readAllBytes(fontFile.toPath()), StandardCharsets.UTF_8);
+        int close = json.lastIndexOf("]}");
+        if (close < 0) {
+            throw new IOException("Повреждён assets/mm/font/dialog.json");
+        }
+        StringBuilder sb = new StringBuilder(json.substring(0, close));
+        for (CardRank rank : CardRank.values()) {
+            String name = "card_" + rank.id();
+            File srcFile = new File(texDir, name + ".png");
+            if (!srcFile.exists()) {
+                continue;
+            }
+            BufferedImage src = ImageIO.read(srcFile);
+            BufferedImage big = new BufferedImage(384, 240, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D g = big.createGraphics();
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+            g.drawImage(src, 0, 0, 384, 240, null);
+            g.dispose();
+            ImageIO.write(big, "png", new File(fontTexDir, name + ".png"));
+            sb.append(", {\"type\": \"bitmap\", \"file\": \"mm:font/dialog/").append(name)
+                    .append(".png\", \"height\": 240, \"ascent\": 313, \"chars\": [\"")
+                    .append((char) (0xE000 + rank.ordinal())).append("\"]}");
+        }
+        sb.append(json.substring(close));
+        writeString(fontFile, sb.toString());
     }
 
     private static void extractDialogUi(File packDir) throws IOException {
@@ -177,7 +212,7 @@ public final class ResourcePackGenerator {
                 + "    }\n"
                 + "  ],\n"
                 + "  \"display\": {\n"
-                + "    \"gui\": {\"rotation\": [0, 0, 0], \"translation\": [0, 0, 0], \"scale\": [5.4, 5.4, 5.4]},\n"
+                + "    \"gui\": {\"rotation\": [0, 0, 0], \"translation\": [0, 0, 0], \"scale\": [0.9, 0.9, 0.9]},\n"
                 + "    \"ground\": {\"rotation\": [90, 0, 0], \"translation\": [0, 2, 0], \"scale\": [0.5, 0.5, 0.5]},\n"
                 + "    \"fixed\": {\"rotation\": [0, 0, 0], \"translation\": [0, 0, 0], \"scale\": [1, 1, 1]},\n"
                 + "    \"thirdperson_righthand\": {\"rotation\": [0, 0, 0], \"translation\": [0, 3, 1], \"scale\": [0.45, 0.45, 0.45]},\n"

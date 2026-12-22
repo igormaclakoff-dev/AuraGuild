@@ -5,8 +5,10 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.persistence.PersistentDataType;
 import ru.auracode.auraguild.AuraGuild;
 import ru.auracode.auraguild.core.CardService;
 import ru.auracode.auraguild.model.CardRank;
@@ -32,6 +34,7 @@ public final class Items {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             meta.setItemModel(new NamespacedKey(plugin, "card_" + rank.id()));
+            meta.getPersistentDataContainer().set(new NamespacedKey(plugin, "card_item"), PersistentDataType.BYTE, (byte) 1);
             meta.displayName(Text.parse(rank.display() + " <#CBD5E1>Карта авантюриста"));
             List<Component> lore = new ArrayList<>();
             lore.add(Text.parse("<#64748B>Владелец: <#FBBF24>" + player.getName()));
@@ -56,6 +59,52 @@ public final class Items {
             item.setItemMeta(meta);
         }
         return item;
+    }
+
+    public static boolean isCardItem(AuraGuild plugin, ItemStack item) {
+        if (item == null || item.getType() != Material.PAPER) {
+            return false;
+        }
+        ItemMeta meta = item.getItemMeta();
+        return meta != null && meta.getPersistentDataContainer().has(new NamespacedKey(plugin, "card_item"), PersistentDataType.BYTE);
+    }
+
+    /**
+     * Выдаёт/обновляет физическую карту-документ в инвентаре игрока:
+     * лишние копии удаляются, модель ранга синхронизируется.
+     */
+    public static void syncCardItem(AuraGuild plugin, Player player, PlayerData data) {
+        if (player == null || data == null) {
+            return;
+        }
+        ItemStack fresh = cardItem(plugin, player, data);
+        PlayerInventory inv = player.getInventory();
+        int kept = -1;
+        for (int i = 0; i < 36; i++) {
+            if (!isCardItem(plugin, inv.getItem(i))) {
+                continue;
+            }
+            if (kept == -1) {
+                kept = i;
+                inv.setItem(i, fresh);
+            } else {
+                inv.setItem(i, null);
+            }
+        }
+        if (kept == -1) {
+            int empty = -1;
+            for (int i = 0; i < 36; i++) {
+                if (inv.getItem(i) == null) {
+                    empty = i;
+                    break;
+                }
+            }
+            if (empty >= 0) {
+                inv.setItem(empty, fresh);
+            } else {
+                player.sendMessage(Text.parse("<#F87171>› <#CBD5E1>В инвентаре нет места для карты авантюриста — освободи слот."));
+            }
+        }
     }
 
     public static ItemStack head(Player player, String name, List<String> loreLines) {

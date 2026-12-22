@@ -3,7 +3,7 @@
 [CENTER][SIZE=6][B][COLOR=#FBBF24]AuraGuild[/COLOR][/B][/SIZE]
 [SIZE=4][COLOR=#CBD5E1]Гильдия авантюристов: личная карта от ранга F до SSS+, мастер гильдии с окном диалога над хотбаром, 19 заданий, 11 монстров и 5 боссов для Paper 1.21.x[/COLOR][/SIZE]
 [SIZE=2][COLOR=#64748B]Студия AuraCode (IgMacla)
-Версия 1.4.0 · Paper 1.21.x · Java 21+ · Лицензия MIT[/COLOR][/SIZE][/CENTER]
+Версия 1.5.0 · Paper 1.21.x · Java 21+ · Лицензия MIT[/COLOR][/SIZE][/CENTER]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Что это[/COLOR][/B][/SIZE][/CENTER]
@@ -14,10 +14,10 @@
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Возможности[/COLOR][/B][/SIZE][/CENTER]
 
 [LIST]
-[*][B][COLOR=#38BDF8]Личная карта авантюриста[/COLOR][/B] — одна на игрока, без инвентаря. Хранится в [COLOR=#CBD5E1]players.yml[/COLOR], открывается меню [COLOR=#CBD5E1]/guild card[/COLOR]. Старт — ранг F, уровень карты 1.
+[*][B][COLOR=#38BDF8]Личная карта авантюриста[/COLOR][/B] — одна на игрока: физический предмет-документ в инвентаре, который нельзя выбросить; при потере восстанавливается при входе или командой [COLOR=#CBD5E1]/guild card[/COLOR]. Прогресс хранится в [COLOR=#CBD5E1]players.yml[/COLOR]. Старт — ранг F, уровень карты 1.
 [*][B][COLOR=#38BDF8]Прокачка и ранги[/COLOR][/B] — задания и победы дают опыт карты. Каждый уровень добавляет атаку, защиту и удачу; на нужном уровне ранг повышается сам — уведомление, титул, звук и заглавное сообщение.
 [*][B][COLOR=#38BDF8]10 удостоверений ранга[/COLOR][/B] — плагин при запуске рисует 10 карточек [COLOR=#CBD5E1]192×120[/COLOR] ([COLOR=#CBD5E1]card_f[/COLOR] … [COLOR=#CBD5E1]card_sss_plus[/COLOR]): герб и слово [COLOR=#CBD5E1]AURAGUILD[/COLOR], серийный номер и звёзды класса, рамка с эмблемой и печатью [COLOR=#CBD5E1]GUILD SEAL[/COLOR], поля [COLOR=#CBD5E1]RANK[/COLOR], [COLOR=#CBD5E1]EXP: QUESTS[/COLOR], [COLOR=#CBD5E1]OWNER: MEMBER[/COLOR], [COLOR=#CBD5E1]WORLD: GUILD[/COLOR], полоски [COLOR=#CBD5E1]ATK/DEF/LUCK[/COLOR], штрихкод, подпись и восковая печать. Ранги F–B — цветные карточки, A–SSS+ — пергаментные сертификаты с орнаментальной рамкой и схемой-компасом. Надписи на карточках английские: так их печатает генератор; [COLOR=#CBD5E1]MEMBER[/COLOR] и [COLOR=#CBD5E1]GUILD[/COLOR] — заглушки, а не данные игрока.
-[*][B][COLOR=#38BDF8]Меню карты[/COLOR][/B] — голова-фото владельца, крупная модель карты (масштаб 5.4), ранг, титул, уровень, опыт с прогресс-баром, характеристики, бонусы, следующий ранг и описание.
+[*][B][COLOR=#38BDF8]Меню карты[/COLOR][/B] — открывается ПКМ по карте-документу или [COLOR=#CBD5E1]/guild card[/COLOR]: полноэкранное меню-оверлей без инвентаря и слотов, большая кастомная текстура карточки и панель с владельцем, рангом, титулом, уровнем, опытом и характеристиками. Закрывается Shift/F/Q или [COLOR=#CBD5E1]/guild close[/COLOR].
 [*][B][COLOR=#38BDF8]Бонусы карты[/COLOR][/B] — атака добавляет урон по кастомным монстрам (+0.25 за единицу), защита снижает получаемый от них урон (0.4% за единицу, максимум 60%), удача умножает монеты (+0.5% за единицу). Опыт карты умножается отдельным [COLOR=#CBD5E1]xp-multiplier[/COLOR] (2.0), а не удачей.
 [*][B][COLOR=#38BDF8]Окно диалога над хотбаром[/COLOR][/B] — собственный шрифт [COLOR=#CBD5E1]mm:dialog[/COLOR], подход в духе MistersDialog: портрет мастера, имя, печатающийся текст, мигающая стрелка и нумерованные ответы (не больше четырёх). [B]Shift[/B] или [B]F[/B] — пропустить печать или листнуть дальше, клавиши [B]1–4[/B] (слоты хотбара) — выбрать ответ, [COLOR=#CBD5E1]/guild answer <n>[/COLOR] — запасной вариант. Отошёл от NPC дальше 10 блоков — окно закрылось.
 [*][B][COLOR=#38BDF8]NPC мастер гильдии[/COLOR][/B] — житель-библиотекарь с выключенным ИИ, неуязвимый, с голограммой и масштабом 1.15. ПКМ открывает диалог. Ставится командой [COLOR=#CBD5E1]/guildadmin npc[/COLOR] и сохраняется в [COLOR=#CBD5E1]npc.yml[/COLOR].
@@ -46,7 +46,7 @@
 [LIST]
 [*][B][COLOR=#38BDF8]/guild[/COLOR][/B] — открыть диалог мастера гильдии
 [*][B][COLOR=#38BDF8]/guild menu[/COLOR][/B] — то же, что [COLOR=#CBD5E1]/guild[/COLOR]
-[*][B][COLOR=#38BDF8]/guild card[/COLOR][/B] — открыть личную карту авантюриста
+[*][B][COLOR=#38BDF8]/guild card[/COLOR][/B] — открыть оверлей-меню карты (также ПКМ по карте-документу)
 [*][B][COLOR=#38BDF8]/guild stats[/COLOR][/B] — характеристики, опыт и ранг карты в чате
 [*][B][COLOR=#38BDF8]/guild quests[/COLOR][/B] — текущее сюжетное задание и списки заказов в диалоге
 [*][B][COLOR=#38BDF8]/guild story[/COLOR][/B] — открыть сюжетную линию в диалоге заданий
@@ -136,7 +136,7 @@
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Установка[/COLOR][/B][/SIZE][/CENTER]
 
 [LIST=1]
-[*]Скачайте AuraGuild-1.4.0.jar из раздела Releases.
+[*]Скачайте AuraGuild-1.5.0.jar из раздела Releases.
 [*]Положите jar в папку plugins вашего Paper-сервера.
 [*]Перезапустите сервер — плагин создаст plugins/AuraGuild/config.yml, cards.yml, quests.yml, mobs.yml и соберёт ресурспак plugins/AuraGuild/AuraGuild-ResourcePack.zip.
 [*]Поставьте мастера гильдии командой /guildadmin npc (позиция сохранится в npc.yml).
@@ -157,7 +157,7 @@
 
 [CODE]gradle build[/CODE]
 
-[COLOR=#CBD5E1]Готовый jar появится в build/libs/AuraGuild-1.4.0.jar. Ресурспак при сборке не создаётся — плагин собирает его при запуске сервера.[/COLOR]
+[COLOR=#CBD5E1]Готовый jar появится в build/libs/AuraGuild-1.5.0.jar. Ресурспак при сборке не создаётся — плагин собирает его при запуске сервера.[/COLOR]
 
 [HR][/HR]
 [CENTER][COLOR=#64748B]Исходный код: [URL='https://github.com/igormaclakoff-dev/AuraGuild']GitHub — igormaclakoff-dev/AuraGuild[/URL]

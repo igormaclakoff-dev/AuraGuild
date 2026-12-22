@@ -204,7 +204,7 @@ public class GuildAdminCommand implements CommandExecutor, TabCompleter {
                     sender.sendMessage(Text.parse("<#F87171>› <#CBD5E1>Команда доступна только игрокам."));
                     break;
                 }
-                this.plugin.getGuildGui().openCard(player);
+                this.plugin.getCardScreen().open(player);
                 break;
             }
             case "pack": {

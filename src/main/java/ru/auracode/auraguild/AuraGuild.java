@@ -12,6 +12,7 @@ import ru.auracode.auraguild.data.PlayerDataStore;
 import ru.auracode.auraguild.data.QuestRegistry;
 import ru.auracode.auraguild.data.RankRegistry;
 import ru.auracode.auraguild.dialog.DialogService;
+import ru.auracode.auraguild.gui.CardScreenService;
 import ru.auracode.auraguild.gui.GuildGui;
 import ru.auracode.auraguild.listeners.CombatListener;
 import ru.auracode.auraguild.listeners.PlayerListener;
@@ -34,6 +35,7 @@ public final class AuraGuild extends JavaPlugin {
     private NpcService npcService;
     private MobService mobService;
     private DialogService dialogService;
+    private CardScreenService cardScreen;
     private GuildGui guildGui;
 
     @Override
@@ -50,6 +52,7 @@ public final class AuraGuild extends JavaPlugin {
         this.npcService = new NpcService(this);
         this.mobService = new MobService(this);
         this.dialogService = new DialogService(this);
+        this.cardScreen = new CardScreenService(this);
         this.guildGui = new GuildGui(this);
 
         this.loadContent();
@@ -61,6 +64,7 @@ public final class AuraGuild extends JavaPlugin {
         this.mobService.start();
         this.questService.startHudTask();
         this.dialogService.start();
+        this.cardScreen.start();
         this.getLogger().info("AuraGuild включён: рангов " + this.rankRegistry.all().size()
                 + ", квестов " + this.questRegistry.all().size()
                 + ", мобов " + this.mobRegistry.all().size() + ".");
@@ -68,6 +72,9 @@ public final class AuraGuild extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (this.cardScreen != null) {
+            this.cardScreen.stop();
+        }
         if (this.dialogService != null) {
             this.dialogService.stop();
         }
@@ -125,7 +132,6 @@ public final class AuraGuild extends JavaPlugin {
     private void registerListeners() {
         this.getServer().getPluginManager().registerEvents(new PlayerListener(this), this);
         this.getServer().getPluginManager().registerEvents(new CombatListener(this), this);
-        this.getServer().getPluginManager().registerEvents(this.guildGui, this);
         this.getServer().getPluginManager().registerEvents(this.resourcePack, this);
     }
 
@@ -188,5 +194,9 @@ public final class AuraGuild extends JavaPlugin {
 
     public GuildGui getGuildGui() {
         return this.guildGui;
+    }
+
+    public CardScreenService getCardScreen() {
+        return this.cardScreen;
     }
 }

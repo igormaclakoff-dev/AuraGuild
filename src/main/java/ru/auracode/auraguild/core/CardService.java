@@ -7,6 +7,7 @@ import ru.auracode.auraguild.AuraGuild;
 import ru.auracode.auraguild.model.CardRank;
 import ru.auracode.auraguild.model.PlayerData;
 import ru.auracode.auraguild.model.RankDef;
+import ru.auracode.auraguild.util.Items;
 import ru.auracode.auraguild.util.Text;
 
 public class CardService {
@@ -85,6 +86,7 @@ public class CardService {
                     + " <#64748B>(+" + scaled + " опыта карты)"));
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.3f);
         }
+        Items.syncCardItem(this.plugin, player, data);
         this.plugin.getPlayerDataStore().save();
         return scaled;
     }

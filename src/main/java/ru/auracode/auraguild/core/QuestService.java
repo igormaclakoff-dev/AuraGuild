@@ -280,6 +280,9 @@ public class QuestService {
         if (this.plugin.getDialogService() != null && this.plugin.getDialogService().isOpen(player)) {
             return;
         }
+        if (this.plugin.getCardScreen() != null && this.plugin.getCardScreen().isOpen(player)) {
+            return;
+        }
         PlayerData data = this.plugin.getPlayerDataStore().get(player);
         QuestDef q = null;
         if (data.getTracked() != null && data.getActive().containsKey(data.getTracked())) {

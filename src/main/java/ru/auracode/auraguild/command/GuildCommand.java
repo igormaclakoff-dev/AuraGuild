@@ -50,7 +50,7 @@ public class GuildCommand implements CommandExecutor, TabCompleter {
                 this.plugin.getDialogService().openMain(player);
                 break;
             case "card":
-                this.plugin.getGuildGui().openCard(player);
+                this.plugin.getCardScreen().open(player);
                 break;
             case "stats": {
                 CardService cs = this.plugin.getCardService();
@@ -144,6 +144,7 @@ public class GuildCommand implements CommandExecutor, TabCompleter {
                 break;
             }
             case "close":
+                this.plugin.getCardScreen().close(player);
                 this.plugin.getDialogService().close(player);
                 player.closeInventory();
                 player.sendMessage(Text.parse("<#64748B>Диалог закрыт."));

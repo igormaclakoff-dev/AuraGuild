@@ -113,6 +113,9 @@ public class DialogService {
         if (player == null || pages == null || pages.isEmpty()) {
             return;
         }
+        if (this.plugin.getCardScreen() != null) {
+            this.plugin.getCardScreen().close(player);
+        }
         Location anchor = null;
         if (this.plugin.getNpcService().getNpc() != null) {
             anchor = this.plugin.getNpcService().getNpc().getLocation().clone();
@@ -137,7 +140,7 @@ public class DialogService {
                 new DialogChoice("Задания гильдии", () -> this.openQuests(player)),
                 new DialogChoice("Моя карта", () -> {
                     this.close(player);
-                    this.plugin.getGuildGui().openCard(player);
+                    this.plugin.getCardScreen().open(player);
                 }),
                 new DialogChoice("Как прокачать карту?", () -> this.openGuide(player)),
                 new DialogChoice("Уйти", () -> {
@@ -251,7 +254,7 @@ public class DialogService {
                 new DialogChoice("К заданиям", () -> this.openQuests(player)),
                 new DialogChoice("Моя карта", () -> {
                     this.close(player);
-                    this.plugin.getGuildGui().openCard(player);
+                    this.plugin.getCardScreen().open(player);
                 }),
                 new DialogChoice("Уйти", () -> this.close(player))))));
     }
@@ -269,7 +272,7 @@ public class DialogService {
                 new DialogChoice("К заданиям", () -> this.openQuests(player)),
                 new DialogChoice("Моя карта", () -> {
                     this.close(player);
-                    this.plugin.getGuildGui().openCard(player);
+                    this.plugin.getCardScreen().open(player);
                 }),
                 new DialogChoice("Уйти", () -> this.close(player))))));
     }
