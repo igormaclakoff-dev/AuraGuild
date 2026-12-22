@@ -18,6 +18,8 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.zip.Deflater;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -77,14 +79,8 @@ public final class ResourcePackGenerator {
         }
         for (MobDef mob : mobs) {
             String sprite = mob.displaySprite();
-            String name = "mob_" + sprite;
-            File tex = new File(texDir, name + ".png");
-            if (!tex.exists()) {
-                drawMobTexture(mob, tex);
-                writeItemJson(new File(itemsDir, name + ".json"), name);
-                writeModelJson(new File(modelsDir, name + ".json"), name);
-                count++;
-            }
+            MobModelArt.generate(mob, texDir, modelsDir, itemsDir, NAMESPACE);
+            count++;
         }
         if (count == 0) {
             throw new IllegalStateException("В ресурспак не добавлено ни одной текстуры");
@@ -167,79 +163,219 @@ public final class ResourcePackGenerator {
         writeString(file, json);
     }
 
+    private static final Map<Character, String[]> PIXEL_FONT = new java.util.HashMap<>();
+
+    static {
+        PIXEL_FONT.put('F', new String[]{"#####", "#....", "#....", "####.", "#....", "#....", "#...."});
+        PIXEL_FONT.put('E', new String[]{"#####", "#....", "#....", "####.", "#....", "#....", "#####"});
+        PIXEL_FONT.put('D', new String[]{"####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####."});
+        PIXEL_FONT.put('C', new String[]{".####", "#....", "#....", "#....", "#....", "#....", ".####"});
+        PIXEL_FONT.put('B', new String[]{"####.", "#...#", "#...#", "####.", "#...#", "#...#", "####."});
+        PIXEL_FONT.put('A', new String[]{".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"});
+        PIXEL_FONT.put('S', new String[]{".####", "#....", "#....", ".###.", "....#", "....#", "####."});
+        PIXEL_FONT.put('+', new String[]{".....", "..#..", "..#..", "#####", "..#..", "..#..", "....."});
+    }
+
+    private static void drawPixelText(Graphics2D g, String text, int cx, int y, int scale, Color color, Color shadow) {
+        int width = 0;
+        for (int i = 0; i < text.length(); i++) {
+            width += 5 * scale + (i + 1 < text.length() ? scale : 0);
+        }
+        int x = cx - width / 2;
+        for (int pass = 0; pass < 2; pass++) {
+            int px = x;
+            g.setColor(pass == 0 ? shadow : color);
+            int off = pass == 0 ? Math.max(1, scale / 2) : 0;
+            for (int i = 0; i < text.length(); i++) {
+                String[] rows = PIXEL_FONT.get(text.charAt(i));
+                if (rows != null) {
+                    for (int r = 0; r < rows.length; r++) {
+                        for (int c = 0; c < rows[r].length(); c++) {
+                            if (rows[r].charAt(c) == '#') {
+                                g.fillRect(px + c * scale + off, y + r * scale + off, scale, scale);
+                            }
+                        }
+                    }
+                }
+                px += 6 * scale;
+            }
+        }
+    }
+
     private static void drawRankCard(CardRank rank, String emblem, File out) throws IOException {
-        int size = 32;
-        BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        int s = 64;
+        BufferedImage img = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
-        Color rankColor = parseColor(rank.color());
-        Color dark = mix(rankColor, Color.BLACK, 0.55);
-        Color panel = mix(rankColor, new Color(0x0F172A), 0.82);
-        Color bright = rankColor.brighter();
-
-        clear(g);
-        g.setColor(Color.BLACK);
-        g.fillRect(0, 0, size, size);
-        g.setColor(rankColor);
-        g.fillRect(0, 0, size, 2);
-        g.fillRect(0, size - 2, size, 2);
-        g.fillRect(0, 0, 2, size);
-        g.fillRect(size - 2, 0, 2, size);
-        g.setColor(dark);
-        g.fillRect(2, 2, size - 4, size - 4);
-        g.setColor(panel);
-        g.fillRect(4, 4, size - 8, size - 8);
-
+        Color rc = parseColor(rank.color());
+        Color rcDark = mix(rc, Color.BLACK, 0.58);
+        Color rcDeep = mix(rc, Color.BLACK, 0.84);
+        Color bright = mix(rc, Color.WHITE, 0.35);
+        Color gold = new Color(0xFBBF24);
+        Color goldDark = new Color(0xB45309);
+        Color ink = new Color(0x0B1120);
         int tier = rank.tier();
-        Color accent = mix(rankColor, Color.WHITE, 0.25);
-        g.setColor(accent);
-        g.drawLine(5, 5, 26, 5);
-        g.drawLine(5, 26, 26, 26);
-        g.drawLine(5, 5, 5, 26);
-        g.drawLine(26, 5, 26, 26);
+        Random rnd = new Random(rank.id().hashCode() * 977L + 11);
+        clear(g);
 
-        // Узор-подложка по диагонали для индивидуальности ранга
-        g.setColor(mix(panel, rankColor, 0.18));
-        for (int i = 0; i < tier + 1; i++) {
-            g.drawLine(6 + i, 25, 12 + i, 19);
+        // силуэт карты со срезанными углами
+        g.setColor(Color.BLACK);
+        g.fillRect(3, 1, 58, 62);
+        g.fillRect(1, 3, 62, 58);
+        g.setColor(rcDark);
+        g.fillRect(4, 2, 56, 60);
+        g.fillRect(2, 4, 60, 56);
+        g.setColor(rc);
+        g.fillRect(5, 3, 54, 58);
+        g.fillRect(3, 5, 58, 54);
+        g.setColor(bright);
+        g.fillRect(6, 4, 52, 1);
+        g.fillRect(4, 6, 1, 52);
+        g.setColor(rcDark);
+        g.fillRect(6, 59, 52, 1);
+        g.fillRect(59, 6, 1, 52);
+
+        // внутренняя тёмная панель
+        g.setColor(ink);
+        g.fillRect(6, 6, 52, 52);
+        g.setColor(rcDeep);
+        g.fillRect(7, 7, 50, 50);
+        for (int i = 0; i < 170; i++) {
+            g.setColor(mix(rcDeep, rnd.nextBoolean() ? Color.WHITE : Color.BLACK, 0.08 + rnd.nextDouble() * 0.2));
+            g.fillRect(8 + rnd.nextInt(48), 8 + rnd.nextInt(48), 1, 1);
+        }
+        g.setColor(mix(rcDeep, rc, 0.22));
+        for (int i = -48; i < 64; i += 9) {
+            g.drawLine(i + 7, 56, i + 63, 8);
         }
 
-        String[] pattern = emblemPattern(emblem);
-        int glyph = 2;
-        int gw = pattern[0].length() * glyph;
-        int gh = pattern.length * glyph;
-        int ox = (size - gw) / 2;
-        int oy = (size - gh) / 2 - 1;
-        for (int y = 0; y < pattern.length; y++) {
-            for (int x = 0; x < pattern[y].length(); x++) {
-                char ch = pattern[y].charAt(x);
-                if (ch == '#') {
-                    g.setColor(bright);
-                    g.fillRect(ox + x * glyph, oy + y * glyph, glyph, glyph);
-                } else if (ch == '+') {
-                    g.setColor(accent);
-                    g.fillRect(ox + x * glyph, oy + y * glyph, glyph, glyph);
+        // золотая филигрань
+        g.setColor(goldDark);
+        g.drawRect(9, 9, 46, 46);
+        g.setColor(gold);
+        g.drawLine(10, 10, 54, 10);
+        g.drawLine(10, 10, 10, 54);
+        g.setColor(mix(gold, Color.BLACK, 0.3));
+        g.drawLine(10, 54, 54, 54);
+        g.drawLine(54, 10, 54, 54);
+
+        // угловые самоцветы
+        int[][] corners = {{12, 12}, {48, 12}, {12, 48}, {48, 48}};
+        for (int[] c : corners) {
+            g.setColor(ink);
+            g.fillRect(c[0] - 1, c[1] - 1, 5, 5);
+            g.setColor(tier >= 6 ? gold : bright);
+            g.fillRect(c[0], c[1], 3, 3);
+            g.setColor(Color.WHITE);
+            g.fillRect(c[0], c[1], 1, 1);
+        }
+        g.setColor(goldDark);
+        for (int y = 22; y <= 46; y += 7) {
+            g.fillRect(9, y, 1, 3);
+            g.fillRect(54, y, 1, 3);
+        }
+
+        // медальон
+        int cx = 32, cy = 35, rad = 14;
+        g.setColor(ink);
+        for (int y = -rad - 2; y <= rad + 2; y++) {
+            for (int x = -rad - 2; x <= rad + 2; x++) {
+                if (Math.hypot(x, y) <= rad + 2) {
+                    g.fillRect(cx + x, cy + y, 1, 1);
                 }
             }
         }
-        // Звёзды ранга внизу карты (количество = tier)
-        g.setColor(rankColor);
-        for (int i = 0; i < tier; i++) {
-            int sx = 4 + i * 3;
-            if (sx + 2 > size - 4) {
-                break;
+        g.setColor(rcDark);
+        for (int y = -rad; y <= rad; y++) {
+            for (int x = -rad; x <= rad; x++) {
+                if (Math.hypot(x, y) <= rad) {
+                    g.fillRect(cx + x, cy + y, 1, 1);
+                }
             }
-            g.fillRect(sx, size - 6, 2, 2);
         }
-        // Уголки-самоцветы у старших рангов
-        if (tier >= 7) {
+        g.setColor(mix(rcDeep, Color.BLACK, 0.25));
+        for (int y = -rad + 2; y <= rad - 2; y++) {
+            for (int x = -rad + 2; x <= rad - 2; x++) {
+                if (Math.hypot(x, y) <= rad - 2) {
+                    g.fillRect(cx + x, cy + y, 1, 1);
+                }
+            }
+        }
+        g.setColor(gold);
+        for (int a = 0; a < 360; a += 3) {
+            double r = Math.toRadians(a);
+            g.fillRect(cx + (int) Math.round(Math.cos(r) * (rad - 1)), cy + (int) Math.round(Math.sin(r) * (rad - 1)), 1, 1);
+        }
+        if (tier >= 6) {
+            g.setColor(mix(gold, Color.WHITE, 0.3));
+            int[][] rays = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
+            for (int[] d : rays) {
+                for (int k = rad + 2; k < rad + 6; k++) {
+                    g.fillRect(cx + d[0] * k, cy + d[1] * k, 1, 1);
+                }
+            }
+        }
+
+        // эмблема ранга с тенью
+        String[] pattern = emblemPattern(emblem);
+        int px = 2;
+        int gw = pattern[0].length() * px;
+        int gh = pattern.length * px;
+        int ox = cx - gw / 2;
+        int oy = cy - gh / 2;
+        for (int pass = 0; pass < 2; pass++) {
+            int off = pass == 0 ? 1 : 0;
+            for (int y = 0; y < pattern.length; y++) {
+                for (int x = 0; x < pattern[y].length(); x++) {
+                    char ch = pattern[y].charAt(x);
+                    if (ch == '#') {
+                        g.setColor(pass == 0 ? mix(rcDeep, Color.BLACK, 0.5) : bright);
+                        g.fillRect(ox + x * px + off, oy + y * px + off, px, px);
+                    } else if (ch == '+') {
+                        g.setColor(pass == 0 ? mix(rcDeep, Color.BLACK, 0.5) : gold);
+                        g.fillRect(ox + x * px + off, oy + y * px + off, px, px);
+                    }
+                }
+            }
+        }
+
+        // лента с названием ранга
+        g.setColor(ink);
+        g.fillRect(5, 1, 54, 16);
+        g.fillRect(3, 4, 58, 10);
+        g.setColor(rcDark);
+        g.fillRect(7, 2, 50, 14);
+        g.fillRect(4, 5, 56, 8);
+        g.setColor(rc);
+        g.fillRect(9, 3, 46, 12);
+        g.fillRect(6, 5, 52, 8);
+        g.setColor(bright);
+        g.fillRect(9, 3, 46, 1);
+        g.setColor(ink);
+        g.fillRect(4, 5, 2, 3);
+        g.fillRect(4, 10, 2, 3);
+        g.fillRect(58, 5, 2, 3);
+        g.fillRect(58, 10, 2, 3);
+        drawPixelText(g, rank.label(), 32, 2, 2, ink, mix(ink, rcDark, 0.35));
+
+        // звёзды ранга
+        int totalW = tier * 4 - 1;
+        int sx = 32 - totalW / 2;
+        for (int i = 0; i < tier; i++) {
+            int x = sx + i * 4;
+            int y = 52;
+            g.setColor(ink);
+            g.fillRect(x - 1, y - 1, 5, 5);
+            g.setColor(tier >= 8 ? gold : bright);
+            g.fillRect(x, y, 3, 3);
             g.setColor(Color.WHITE);
-            g.fillRect(4, 4, 2, 2);
-            g.fillRect(size - 6, 4, 2, 2);
-            g.fillRect(4, size - 8, 2, 2);
-            g.fillRect(size - 6, size - 8, 2, 2);
+            g.fillRect(x, y, 1, 1);
         }
-        g.setColor(Color.BLACK);
-        g.drawRect(0, 0, size - 1, size - 1);
+        g.setColor(goldDark);
+        g.fillRect(14, 50, 36, 1);
+        g.setColor(ink);
+        g.fillRect(51, 48, 5, 5);
+        g.setColor(gold);
+        g.fillRect(52, 49, 3, 3);
         g.dispose();
         File parent = out.getParentFile();
         if (parent != null) {

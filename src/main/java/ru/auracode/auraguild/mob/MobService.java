@@ -205,11 +205,12 @@ public class MobService {
             Location loc = entity.getLocation();
             ItemDisplay display = loc.getWorld().spawn(loc, ItemDisplay.class, d -> {
                 d.setItemStack(stack);
-                d.setBillboard(org.bukkit.entity.Display.Billboard.CENTER);
-                float s = (float) Math.max(0.8, Math.min(4.5, def.scale * 1.35));
-                float y = (float) (0.15 + Math.min(2.0, def.scale * 0.85) * 0.5);
-                d.setTransformation(new Transformation(new Vector3f(0f, y, 0f), new Quaternionf(), new Vector3f(s, s, s), new Quaternionf()));
-                d.setViewRange(1.0f);
+                d.setBillboard(org.bukkit.entity.Display.Billboard.FIXED);
+                d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+                float s = displayScale(def);
+                d.setRotation(loc.getYaw(), 0f);
+                d.setTransformation(new Transformation(new Vector3f(0f, 0.5f * s, 0f), new Quaternionf(), new Vector3f(s, s, s), new Quaternionf()));
+                d.setViewRange(1.3f);
                 d.setPersistent(true);
                 d.setInvulnerable(true);
             });
@@ -219,6 +220,26 @@ public class MobService {
             this.plugin.getLogger().warning("Не удалось создать спрайт моба " + def.id + ": " + t.getMessage());
             return null;
         }
+    }
+
+    private static float displayScale(MobDef def) {
+        return (float) Math.max(1.0, Math.min(4.2, def.scale * 1.45));
+    }
+
+    private void updateDisplay(Active a, LivingEntity entity) {
+        if (a.display == null) {
+            return;
+        }
+        Entity raw = Bukkit.getEntity(a.display);
+        if (!(raw instanceof ItemDisplay display)) {
+            return;
+        }
+        float s = displayScale(a.def);
+        boolean moving = entity.getVelocity().lengthSquared() > 0.0004;
+        double bob = moving ? Math.sin(a.ticks * 0.55) * 0.045 : Math.sin(a.ticks * 0.14) * 0.02;
+        float ty = (float) (0.5 * s + bob * s);
+        display.setRotation(entity.getYaw(), 0f);
+        display.setTransformation(new Transformation(new Vector3f(0f, ty, 0f), new Quaternionf(), new Vector3f(s, s, s), new Quaternionf()));
     }
 
     private static String legacy(String mini) {
@@ -237,6 +258,7 @@ public class MobService {
                 continue;
             }
             a.ticks++;
+            this.updateDisplay(a, entity);
             if (a.bar != null) {
                 double max = this.maxHealth(entity);
                 double progress = max <= 0 ? 0 : Math.max(0.0, Math.min(1.0, entity.getHealth() / max));
