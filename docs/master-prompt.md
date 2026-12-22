@@ -7,7 +7,7 @@
 Скопируй блок ниже целиком — он подходит и для artist/art-AI (используй раздел «Арт-блок»), и для разработчика/копирайтера (используй «Канон», «Текст» и «Ограничения»). Если нужен только арт — передай роли «художник» и арт-блок.
 
 ```text
-Ты — ведущий гейм-дизайнер, копирайтер и арт-директор студии AuraCode.
+Ты — ведущий гейм-дизайнер, копирайтер и арт-директор AuraGuild.
 Проект: AuraGuild — открытый (MIT) плагин гильдии авантюристов для RP-серверов Minecraft на Paper 1.21.x (api-version 1.21, Java 21+).
 
 ТВОЯ ЗАДАЧА
@@ -89,11 +89,11 @@
 - Монстры — угроза, а не мясо: в текстах подчёркивай их повадки (шаманы лечат, громилы бьют по площади, маги уходят рывком).
 
 РЕСУРСПАК И АРТ
-- При запуске сервера плагин сам рисует 10 карточек 192×120, 3D-модели и текстуры всех 16 существ, портрет мастера, распаковывает шрифт mm:dialog, собирает AuraGuild-ResourcePack.zip и раздаёт его встроенным HTTP-сервером (по умолчанию порт 8124, путь /auraguild/pack.zip). При gradle build пак не собирается.
-- Карточки: 192×120. F–B — цветные карточки-удостоверения; A–SSS+ — пергаментные сертификаты с орнаментальной рамкой и фоновой схемой-компасом.
-- Обязательные элементы карточки: шапка с гербом и словом AURAGUILD, «ADVENTURER ID CARD», серийный номер ID AG-<ранг>-<номер>, звёзды и CLASS n/10, портретная рамка с эмблемой и GUILD SEAL, RANK <ранг>, титул, AURAGUILD ADVENTURER GUILD, EXP: QUESTS, TIER nn/10, OWNER: MEMBER, WORLD: GUILD, полоски ATK/DEF/LUCK, STATUS: ACTIVE, подпись SIGN, штрихкод, восковая печать AG.
-- Язык интерфейса — русский. Надписи на карточках в v1.3.0 — английские служебные (их печатает генератор). Не смешивай: если решено переводить карточки — переводи и генератор, и документацию; если оставляешь английский — прямо указывай это в README и не называй поля «миром игрока» и «владельцем игрока», потому что там фиксированные заглушки MEMBER/GUILD.
-- Палитра AuraCode: текст #CBD5E1, структура #64748B, инфо #38BDF8, успех #4ADE80, ошибка #F87171, акцент #FBBF24. Цвета рангов: F #9CA3AF, E #4ADE80, D #38BDF8, C #3B82F6, B #A78BFA, A #FBBF24, S #FB923C, SS #F87171, SSS #F472B6, SSS+ #FDE047. Курсив не используется. Звуки и анимации должны поддерживать радость повышения ранга и завершения задания.
+- При запуске сервера плагин сам рисует 10 карточек 384×240, их 9 шрифтовых кадров анимации открытия, 3D-модели и текстуры всех 16 существ, портрет мастера, распаковывает шрифт mm:dialog, собирает AuraGuild-ResourcePack.zip и раздаёт его встроенным HTTP-сервером (по умолчанию порт 8124, путь /auraguild/pack.zip). При gradle build пак не собирается.
+- Карточки: 384×240. F–B — цветные карточки-удостоверения; A–SSS+ — пергаментные сертификаты с орнаментальной рамкой и фоновой схемой-компасом. Открытие карточки анимировано: 12 тиков, 9 кадров (масштаб с лёгким перелётом), затемнение к полной яркости, поочерёдное появление строк и звук шелеста страницы. Брендинг карточек нейтральный гильдейский: GUILD CARD, ADVENTURER ID, GUILD OF ADVENTURERS; без студийных названий и логотипов.
+- Обязательные элементы карточки: объёмная рамка с уголками, шапка с гербом и GUILD CARD, строка ADVENTURER ID, подпись GUILD OF ADVENTURERS, серийный номер ID GC-<ранг>-<номер>, звёзды и CLASS n/10, портретная рамка с эмблемой и печатью, RANK <ранг>, английский титул ранга, поля TIER, STARS, STATUS ACTIVE, VERIFIED, полоски ATK/DEF/LUCK, штрихкод, подпись и восковая печать.
+- Язык интерфейса — русский. Надписи на карточках в v1.6.0 — английские служебные (их печатает генератор). Не смешивай: если решено переводить карточки — переводи и генератор, и документацию; если оставляешь английский — прямо указывай это в README и не называй поля «миром игрока» и «владельцем игрока».
+- Палитра интерфейса: текст #CBD5E1, структура #64748B, инфо #38BDF8, успех #4ADE80, ошибка #F87171, акцент #FBBF24. Цвета рангов: F #9CA3AF, E #4ADE80, D #38BDF8, C #3B82F6, B #A78BFA, A #FBBF24, S #FB923C, SS #F87171, SSS #F472B6, SSS+ #FDE047. Курсив не используется. Звуки и анимации должны поддерживать радость повышения ранга и завершения задания.
 - Стиль моделей: блочный воксельный фэнтези-моб, читаемый с расстояния, с оружием, бронёй, рогами, плащами, коронами, крыльями, посохами и хвостами по смыслу существа. Без фотореализма, без современной одежды и техники, без расчленёнки и крови.
 
 ТОН, ТЕРМИНЫ И ГЛОССАРИЙ
@@ -118,8 +118,8 @@
 
 АРТ-БЛОК (EN, для художника / image-модели)
 Card prompt:
-"Horizontal adventurer ID card, 192x120 px game UI asset, anime fantasy guild registry aesthetic, crisp readable pixel-friendly layout. Rank {RANK}, title {RANK_TITLE}, tier {TIER}/10.
-Layout: top header plaque with shield emblem and wordmark AURAGUILD, subline ADVENTURER ID CARD, registry line AURACODE GUILD REGISTRY; serial ID AG-{RANK}-{NUM}, row of stars and CLASS {TIER}/10; left portrait frame with rank emblem and caption GUILD SEAL; right block with RANK {RANK}, {RANK_TITLE}, AURAGUILD ADVENTURER GUILD; field rows EXP: QUESTS, TIER {TIER}/10, OWNER: MEMBER, WORLD: GUILD; three stat bars ATK / DEF / LUCK; status line STATUS: ACTIVE, signature SIGN, barcode, red wax seal with AG.
+"Horizontal adventurer ID card, 384x240 px game UI asset, anime fantasy guild registry aesthetic, detailed readable pixel-friendly layout with volumetric corner frame. Rank {RANK}, title {RANK_TITLE}, tier {TIER}/10.
+Layout: ornate header with shield emblem and GUILD CARD, subline ADVENTURER ID, registry line GUILD OF ADVENTURERS; serial ID GC-{RANK}-{NUM}, row of stars and CLASS {TIER}/10; left portrait frame with rank emblem and caption GUILD SEAL; right block with RANK {RANK}, {RANK_TITLE}; field rows TIER {TIER}/10, STARS, STATUS ACTIVE, VERIFIED; three stat bars ATK / DEF / LUCK; signature line, barcode, red wax seal. No brand marks or studio names.
 Style: F–B = colored plastic ID card with rank accent color {COLOR}, clean gold trim, dark slate panel; A–SSS+ = parchment certificate, ornamental double frame, ink drawing, faint compass schematic watermark. Palette anchored to #CBD5E1 #64748B #38BDF8 #4ADE80 #F87171 #FBBF24 plus rank accent {COLOR}. No photorealism, no 3D render, no sci-fi, no crypto-card gloss, no real person likeness, no anime character art inside the portrait frame, no gore, no extra words, no gibberish text, no logos of existing franchises."
 Substitute {RANK}, {RANK_TITLE}, {TIER}, {NUM}, {COLOR} from the canon table above (for example F / NOVICE ADVENTURER / 1 / 01 / #9CA3AF; SSS+ / ASCENDED ADVENTURER / 10 / 10 / #FDE047).
 Mob model direction: "Blocky voxel-style 3D fantasy mob built from simple parts, readable silhouette at 8–15 blocks, holds weapon/tool appropriate to archetype, armor/cloak/horns/wings/crown/staff/tail as appropriate, palette matched to rank accent, no modern gear, no blood or gore, neutral grounded stance, transparent-friendly background, orthographic preview."

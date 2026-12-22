@@ -2,8 +2,8 @@
 ```bbcode
 [CENTER][SIZE=6][B][COLOR=#FBBF24]AuraGuild[/COLOR][/B][/SIZE]
 [SIZE=4][COLOR=#CBD5E1]Гильдия авантюристов: личная карта от ранга F до SSS+, мастер гильдии с окном диалога над хотбаром, 19 заданий, 11 монстров и 5 боссов для Paper 1.21.x[/COLOR][/SIZE]
-[SIZE=2][COLOR=#64748B]Студия AuraCode (IgMacla)
-Версия 1.5.0 · Paper 1.21.x · Java 21+ · Лицензия MIT[/COLOR][/SIZE][/CENTER]
+[SIZE=2][COLOR=#64748B]AuraGuild · гильдия авантюристов
+Версия 1.6.0 · Paper 1.21.x · Java 21+ · Лицензия MIT[/COLOR][/SIZE][/CENTER]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Что это[/COLOR][/B][/SIZE][/CENTER]
@@ -16,17 +16,17 @@
 [LIST]
 [*][B][COLOR=#38BDF8]Личная карта авантюриста[/COLOR][/B] — одна на игрока: физический предмет-документ в инвентаре, который нельзя выбросить; при потере восстанавливается при входе или командой [COLOR=#CBD5E1]/guild card[/COLOR]. Прогресс хранится в [COLOR=#CBD5E1]players.yml[/COLOR]. Старт — ранг F, уровень карты 1.
 [*][B][COLOR=#38BDF8]Прокачка и ранги[/COLOR][/B] — задания и победы дают опыт карты. Каждый уровень добавляет атаку, защиту и удачу; на нужном уровне ранг повышается сам — уведомление, титул, звук и заглавное сообщение.
-[*][B][COLOR=#38BDF8]10 удостоверений ранга[/COLOR][/B] — плагин при запуске рисует 10 карточек [COLOR=#CBD5E1]192×120[/COLOR] ([COLOR=#CBD5E1]card_f[/COLOR] … [COLOR=#CBD5E1]card_sss_plus[/COLOR]): герб и слово [COLOR=#CBD5E1]AURAGUILD[/COLOR], серийный номер и звёзды класса, рамка с эмблемой и печатью [COLOR=#CBD5E1]GUILD SEAL[/COLOR], поля [COLOR=#CBD5E1]RANK[/COLOR], [COLOR=#CBD5E1]EXP: QUESTS[/COLOR], [COLOR=#CBD5E1]OWNER: MEMBER[/COLOR], [COLOR=#CBD5E1]WORLD: GUILD[/COLOR], полоски [COLOR=#CBD5E1]ATK/DEF/LUCK[/COLOR], штрихкод, подпись и восковая печать. Ранги F–B — цветные карточки, A–SSS+ — пергаментные сертификаты с орнаментальной рамкой и схемой-компасом. Надписи на карточках английские: так их печатает генератор; [COLOR=#CBD5E1]MEMBER[/COLOR] и [COLOR=#CBD5E1]GUILD[/COLOR] — заглушки, а не данные игрока.
-[*][B][COLOR=#38BDF8]Меню карты[/COLOR][/B] — открывается ПКМ по карте-документу или [COLOR=#CBD5E1]/guild card[/COLOR]: полноэкранное меню-оверлей без инвентаря и слотов, большая кастомная текстура карточки и панель с владельцем, рангом, титулом, уровнем, опытом и характеристиками. Закрывается Shift/F/Q или [COLOR=#CBD5E1]/guild close[/COLOR].
+[*][B][COLOR=#38BDF8]10 удостоверений ранга[/COLOR][/B] — плагин при запуске рисует 10 карточек [COLOR=#CBD5E1]384×240[/COLOR] ([COLOR=#CBD5E1]card_f[/COLOR] … [COLOR=#CBD5E1]card_sss_plus[/COLOR]): объёмная рамка с уголками, герб, шапка [COLOR=#CBD5E1]GUILD CARD / ADVENTURER ID / GUILD OF ADVENTURERS[/COLOR], серийный номер и звёзды класса, портретная рамка с эмблемой-печатью, поля [COLOR=#CBD5E1]TIER / STARS / STATUS / VERIFIED[/COLOR], полоски [COLOR=#CBD5E1]ATK/DEF/LUCK[/COLOR], штрихкод, подпись и восковая печать. Ранги F–B — цветные карточки, A–SSS+ — пергаментные сертификаты с орнаментальной рамкой и схемой-компасом. Надписи — нейтральные гильдейские, без студийных логотипов и брендов; английские: так их печатает генератор.
+[*][B][COLOR=#38BDF8]Меню карты[/COLOR][/B] — открывается ПКМ по карте-документу или [COLOR=#CBD5E1]/guild card[/COLOR]: полноэкранное меню-оверлей без инвентаря и слотов. Карточка появляется с анимацией: за 12 тиков (0,6 с) 9 кадров плавно увеличивают её от малого размера до полного с лёгким перелётом, изображение светлеет от тёмного к полному, строки данных и панель проявляются по очереди, звучит шелест страницы. Закрывается Shift/F/Q или [COLOR=#CBD5E1]/guild close[/COLOR].
 [*][B][COLOR=#38BDF8]Бонусы карты[/COLOR][/B] — атака добавляет урон по кастомным монстрам (+0.25 за единицу), защита снижает получаемый от них урон (0.4% за единицу, максимум 60%), удача умножает монеты (+0.5% за единицу). Опыт карты умножается отдельным [COLOR=#CBD5E1]xp-multiplier[/COLOR] (2.0), а не удачей.
 [*][B][COLOR=#38BDF8]Окно диалога над хотбаром[/COLOR][/B] — собственный шрифт [COLOR=#CBD5E1]mm:dialog[/COLOR], подход в духе MistersDialog: портрет мастера, имя, печатающийся текст, мигающая стрелка и нумерованные ответы (не больше четырёх). [B]Shift[/B] или [B]F[/B] — пропустить печать или листнуть дальше, клавиши [B]1–4[/B] (слоты хотбара) — выбрать ответ, [COLOR=#CBD5E1]/guild answer <n>[/COLOR] — запасной вариант. Отошёл от NPC дальше 10 блоков — окно закрылось.
 [*][B][COLOR=#38BDF8]NPC мастер гильдии[/COLOR][/B] — житель-библиотекарь с выключенным ИИ, неуязвимый, с голограммой и масштабом 1.15. ПКМ открывает диалог. Ставится командой [COLOR=#CBD5E1]/guildadmin npc[/COLOR] и сохраняется в [COLOR=#CBD5E1]npc.yml[/COLOR].
 [*][B][COLOR=#38BDF8]19 заданий[/COLOR][/B] — 8 сюжетных ([COLOR=#CBD5E1]story_1[/COLOR]–[COLOR=#CBD5E1]story_8[/COLOR]), 6 ежедневных и 5 контрактов на боссов. Цели: [COLOR=#CBD5E1]KILL_MOB[/COLOR], [COLOR=#CBD5E1]KILL_BOSS[/COLOR], [COLOR=#CBD5E1]KILL_ANY[/COLOR]. Награды: монеты (умножаются на удачу) и опыт карты (умножается на [COLOR=#CBD5E1]xp-multiplier[/COLOR]). У мастера свои реплики на взятие, прогресс и сдачу. Взятое задание не истекает: после сдачи ежедневный заказ перезаряжается 20 часов, контракт на босса — 1 час.
-[*][B][COLOR=#38BDF8]11 монстров и 5 боссов[/COLOR][/B] — гоблины-разведчики, воины, лучники и шаманы, хобгоблины, скелеты-лучники, лесные волки, орки-рубаки, громилы, тёмные маги, ледяные големы; боссы [COLOR=#CBD5E1]hobgoblin_chief[/COLOR], [COLOR=#CBD5E1]orc_warlord[/COLOR], [COLOR=#CBD5E1]ancient_lich[/COLOR], [COLOR=#CBD5E1]ice_colossus[/COLOR] и [COLOR=#CBD5E1]void_dragon[/COLOR]. У каждого — процедурная 3D-модель на [COLOR=#CBD5E1]ItemDisplay[/COLOR], свои характеристики, уровень, монеты и опыт карты, а также способности [COLOR=#CBD5E1]SLAM[/COLOR], [COLOR=#CBD5E1]HEAL[/COLOR], [COLOR=#CBD5E1]SUMMON[/COLOR], [COLOR=#CBD5E1]TELEPORT[/COLOR], [COLOR=#CBD5E1]FIREBALL[/COLOR]. У боссов свой боссбар.
+[*][B][COLOR=#38BDF8]11 монстров и 5 боссов[/COLOR][/B] — гоблины-разведчики, воины, лучники и шаманы, хобгоблины, скелеты-лучники, лесные волки, орки-рубаки, громилы, тёмные маги, ледяные големы; боссы [COLOR=#CBD5E1]hobgoblin_chief[/COLOR], [COLOR=#CBD5E1]orc_warlord[/COLOR], [COLOR=#CBD5E1]ancient_lich[/COLOR], [COLOR=#CBD5E1]ice_colossus[/COLOR] и [COLOR=#CBD5E1]void_dragon[/COLOR]. У каждого — детальная многокубическая 3D-модель на [COLOR=#CBD5E1]ItemDisplay[/COLOR] с лицом, глазами, оружием, бронёй, рогами, крыльями и отдельными 32×32-текстурами, свои характеристики, уровень, монеты и опыт карты, а также способности [COLOR=#CBD5E1]SLAM[/COLOR], [COLOR=#CBD5E1]HEAL[/COLOR], [COLOR=#CBD5E1]SUMMON[/COLOR], [COLOR=#CBD5E1]TELEPORT[/COLOR], [COLOR=#CBD5E1]FIREBALL[/COLOR]. У боссов свой боссбар.
 [*][B][COLOR=#38BDF8]Естественный спавн[/COLOR][/B] — настраивается в [COLOR=#CBD5E1]spawning.*[/COLOR]: частота, лимит на игрока, радиус, шанс. По умолчанию монстры появляются в мире [COLOR=#CBD5E1]world[/COLOR], боссы — только вручную.
-[*][B][COLOR=#38BDF8]Оформление AuraCode[/COLOR][/B] — MiniMessage с HEX и [COLOR=#CBD5E1]&#RRGGBB[/COLOR]. Палитра: текст [COLOR=#CBD5E1]#CBD5E1[/COLOR], структура [COLOR=#64748B]#64748B[/COLOR], инфо [COLOR=#38BDF8]#38BDF8[/COLOR], успех [COLOR=#4ADE80]#4ADE80[/COLOR], ошибка [COLOR=#F87171]#F87171[/COLOR], акцент [COLOR=#FBBF24]#FBBF24[/COLOR]. Курсив не используется.
+[*][B][COLOR=#38BDF8]Оформление интерфейса[/COLOR][/B] — MiniMessage с HEX и [COLOR=#CBD5E1]&#RRGGBB[/COLOR]. Палитра: текст [COLOR=#CBD5E1]#CBD5E1[/COLOR], структура [COLOR=#64748B]#64748B[/COLOR], инфо [COLOR=#38BDF8]#38BDF8[/COLOR], успех [COLOR=#4ADE80]#4ADE80[/COLOR], ошибка [COLOR=#F87171]#F87171[/COLOR], акцент [COLOR=#FBBF24]#FBBF24[/COLOR]. Курсив не используется.
 [*][B][COLOR=#38BDF8]Настройка[/COLOR][/B] — ранги и прокачка в [COLOR=#CBD5E1]cards.yml[/COLOR], задания в [COLOR=#CBD5E1]quests.yml[/COLOR], противники в [COLOR=#CBD5E1]mobs.yml[/COLOR], основные параметры, диалог, NPC и сообщения — в [COLOR=#CBD5E1]config.yml[/COLOR].
-[*][B][COLOR=#38BDF8]Ресурспак собирается сам[/COLOR][/B] — при запуске сервера плагин рисует 10 карточек [COLOR=#CBD5E1]192×120[/COLOR] и 16 моделей с текстурами, готовит портрет мастера и шрифт [COLOR=#CBD5E1]mm:dialog[/COLOR], упаковывает [COLOR=#CBD5E1]AuraGuild-ResourcePack.zip[/COLOR] и раздаёт его встроенным HTTP-сервером (порт [COLOR=#CBD5E1]8124[/COLOR] по умолчанию).
+[*][B][COLOR=#38BDF8]Ресурспак собирается сам[/COLOR][/B] — при запуске сервера плагин рисует 10 карточек [COLOR=#CBD5E1]384×240[/COLOR], их 9 кадров анимации и 16 моделей с текстурами, готовит портрет мастера и шрифт [COLOR=#CBD5E1]mm:dialog[/COLOR], упаковывает [COLOR=#CBD5E1]AuraGuild-ResourcePack.zip[/COLOR] и раздаёт его встроенным HTTP-сервером (порт [COLOR=#CBD5E1]8124[/COLOR] по умолчанию).
 [/LIST]
 
 [HR][/HR]
@@ -130,13 +130,13 @@
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Ресурспак[/COLOR][/B][/SIZE][/CENTER]
 
-[COLOR=#CBD5E1]Плагин сам собирает ресурспак AuraGuild-ResourcePack.zip при запуске сервера: рисует 10 карточек-удостоверений 192×120 и 3D-модели всех 16 противников (элементы models/item/mob_*.json и отдельные текстуры mob_*_*.png), готовит портрет мастера и шрифт окна диалога mm:dialog в assets/mm, собирает items/*.json и models/item/*.json, кладёт распакованный пак и ZIP в plugins/AuraGuild/ и раздаёт архив игрокам встроенным HTTP-сервером. При сборке плагина ресурспак не создаётся. Автозагрузку при входе каждый игрок один раз включает командой /guild pack toggle; отправить пак сразу — /guild pack; вручную архив приложен к Releases. Настройки раздачи: секция resource-pack в config.yml (enabled, auto-load-on-join, required, prompt, url, public-host, http.host, http.port — по умолчанию 8124, http.path). Без ресурспака механика работает полностью, но карточки рангов, 3D-модели и окно диалога корректно отображаются только с пакетом.[/COLOR]
+[COLOR=#CBD5E1]Плагин сам собирает ресурспак AuraGuild-ResourcePack.zip при запуске сервера: рисует 10 карточек-удостоверений 384×240, их 9 шрифтовых кадров анимации открытия и 3D-модели всех 16 противников (элементы models/item/mob_*.json и отдельные текстуры mob_*_*.png), готовит портрет мастера и шрифт окна диалога mm:dialog в assets/mm, собирает items/*.json и models/item/*.json, кладёт распакованный пак и ZIP в plugins/AuraGuild/ и раздаёт архив игрокам встроенным HTTP-сервером. При сборке плагина ресурспак не создаётся. Автозагрузку при входе каждый игрок один раз включает командой /guild pack toggle; отправить пак сразу — /guild pack; вручную архив приложен к Releases. Настройки раздачи: секция resource-pack в config.yml (enabled, auto-load-on-join, required, prompt, url, public-host, http.host, http.port — по умолчанию 8124, http.path). Без ресурспака механика работает полностью, но карточки рангов, 3D-модели и окно диалога корректно отображаются только с пакетом.[/COLOR]
 
 [HR][/HR]
 [CENTER][SIZE=5][B][COLOR=#FBBF24]Установка[/COLOR][/B][/SIZE][/CENTER]
 
 [LIST=1]
-[*]Скачайте AuraGuild-1.5.0.jar из раздела Releases.
+[*]Скачайте AuraGuild-1.6.0.jar из раздела Releases.
 [*]Положите jar в папку plugins вашего Paper-сервера.
 [*]Перезапустите сервер — плагин создаст plugins/AuraGuild/config.yml, cards.yml, quests.yml, mobs.yml и соберёт ресурспак plugins/AuraGuild/AuraGuild-ResourcePack.zip.
 [*]Поставьте мастера гильдии командой /guildadmin npc (позиция сохранится в npc.yml).
@@ -157,8 +157,8 @@
 
 [CODE]gradle build[/CODE]
 
-[COLOR=#CBD5E1]Готовый jar появится в build/libs/AuraGuild-1.5.0.jar. Ресурспак при сборке не создаётся — плагин собирает его при запуске сервера.[/COLOR]
+[COLOR=#CBD5E1]Готовый jar появится в build/libs/AuraGuild-1.6.0.jar. Ресурспак при сборке не создаётся — плагин собирает его при запуске сервера.[/COLOR]
 
 [HR][/HR]
 [CENTER][COLOR=#64748B]Исходный код: [URL='https://github.com/igormaclakoff-dev/AuraGuild']GitHub — igormaclakoff-dev/AuraGuild[/URL]
-Сделано студией [B][COLOR=#FBBF24]AuraCode[/COLOR][/B] (IgMacla)[/COLOR][/CENTER]
+Сделано с ❤️ для гильдий авантюристов.[/COLOR][/CENTER]

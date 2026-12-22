@@ -2,7 +2,7 @@ name: AuraGuild
 version: '${version}'
 main: ru.auracode.auraguild.AuraGuild
 api-version: '1.21'
-authors: [AuraCode]
+authors: [IgMacla]
 description: 'Гильдия авантюристов: личная карта авантюриста ранга F с прокачкой до SSS+, NPC мастер гильдии с диалоговым окном над хотбаром, квесты, монстры и боссы'
 
 commands:
