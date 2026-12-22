@@ -26,7 +26,7 @@ import java.util.List;
  * (без инвентаря), открывается в виде меню с уникальной текстурой ранга.
  */
 public class GuildGui implements Listener, InventoryHolder {
-    public static final int SIZE = 27;
+    public static final int SIZE = 45;
     private final AuraGuild plugin;
     private Inventory inventory;
 
@@ -54,11 +54,19 @@ public class GuildGui implements Listener, InventoryHolder {
         for (int i = 0; i < SIZE; i++) {
             inv.setItem(i, filler);
         }
-        inv.setItem(11, Items.head(player, "<#FBBF24>" + player.getName(), List.of(
+        // Оставляем свободным поле под крупную 3D-карту (слот 22, масштаб в модели 3.6)
+        for (int i = 0; i < SIZE; i++) {
+            int row = i / 9;
+            int col = i % 9;
+            if (row >= 1 && row <= 3 && col >= 2 && col <= 6) {
+                inv.setItem(i, null);
+            }
+        }
+        inv.setItem(18, Items.head(player, "<#FBBF24>" + player.getName(), List.of(
                 "<#64748B>Владелец карты авантюриста",
                 "<#64748B>Ранг: " + rank.display() + " <#64748B>· <#CBD5E1>" + def.title)));
-        inv.setItem(13, Items.cardItem(this.plugin, player, data));
-        inv.setItem(15, Items.simple(Material.BOOK, "<#FBBF24>Характеристики карты", List.of(
+        inv.setItem(22, Items.cardItem(this.plugin, player, data));
+        inv.setItem(26, Items.simple(Material.BOOK, "<#FBBF24>Характеристики карты", List.of(
                 "<#F87171>⚔ Атака: <#CBD5E1>" + s.attack() + " <#64748B>(+" + String.format("%.2f", cs.bonusAttack(data)) + " к урону)",
                 "<#38BDF8>⛨ Защита: <#CBD5E1>" + s.defense() + " <#64748B>(-" + String.format("%.1f", cs.damageReduction(data) * 100.0) + "% урона)",
                 "<#4ADE80>☀ Удача: <#CBD5E1>" + s.luck() + " <#64748B>(x" + String.format("%.2f", cs.luckMultiplier(data)) + " к награде)",
@@ -69,12 +77,12 @@ public class GuildGui implements Listener, InventoryHolder {
         } else {
             nextLine = "<#FBBF24>Высший ранг гильдии достигнут!";
         }
-        inv.setItem(16, Items.simple(Material.EXPERIENCE_BOTTLE, "<#FBBF24>Прогресс прокачки", List.of(
+        inv.setItem(36, Items.simple(Material.EXPERIENCE_BOTTLE, "<#FBBF24>Прогресс прокачки", List.of(
                 "<#64748B>Уровень карты: <#FBBF24>" + data.getCardLevel(),
                 "<#64748B>Опыт: <#38BDF8>" + data.getCardXp() + "/" + need + " <#64748B>" + CardService.bar(cs.progress(data)),
                 nextLine,
                 "<#64748B>Опыт дают задания гильдии и победы над монстрами.")));
-        inv.setItem(22, Items.simple(Material.BARRIER, "<#F87171>Закрыть", List.of("<#64748B>Закрыть карту")));
+        inv.setItem(40, Items.simple(Material.BARRIER, "<#F87171>Закрыть", List.of("<#64748B>Закрыть карту")));
         this.inventory = inv;
         player.openInventory(inv);
     }
@@ -89,11 +97,11 @@ public class GuildGui implements Listener, InventoryHolder {
             return;
         }
         int slot = event.getRawSlot();
-        if (slot == 22) {
+        if (slot == 40) {
             player.closeInventory();
             return;
         }
-        if (slot == 13) {
+        if (slot == 22) {
             this.plugin.getCardService().describeCard(player);
         }
     }

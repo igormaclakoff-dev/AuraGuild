@@ -6,8 +6,15 @@ import ru.auracode.auraguild.model.MobDef;
 import ru.auracode.auraguild.model.RankDef;
 
 import javax.imageio.ImageIO;
+import java.awt.BasicStroke;
 import java.awt.Color;
+import java.awt.GradientPaint;
 import java.awt.Graphics2D;
+import java.awt.Polygon;
+import java.awt.RenderingHints;
+import java.awt.Shape;
+import java.awt.geom.Path2D;
+import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -155,9 +162,28 @@ public final class ResourcePackGenerator {
 
     private static void writeModelJson(File file, String name) throws IOException {
         String json = "{\n"
-                + "  \"parent\": \"minecraft:item/generated\",\n"
                 + "  \"textures\": {\n"
-                + "    \"layer0\": \"" + NAMESPACE + ":item/" + name + "\"\n"
+                + "    \"0\": \"" + NAMESPACE + ":item/" + name + "\",\n"
+                + "    \"particle\": \"" + NAMESPACE + ":item/" + name + "\"\n"
+                + "  },\n"
+                + "  \"elements\": [\n"
+                + "    {\n"
+                + "      \"from\": [0, 3.2, 7.6],\n"
+                + "      \"to\": [16, 12.8, 8.4],\n"
+                + "      \"faces\": {\n"
+                + "        \"north\": {\"uv\": [0, 0, 16, 16], \"texture\": \"#0\"},\n"
+                + "        \"south\": {\"uv\": [0, 0, 16, 16], \"texture\": \"#0\"}\n"
+                + "      }\n"
+                + "    }\n"
+                + "  ],\n"
+                + "  \"display\": {\n"
+                + "    \"gui\": {\"rotation\": [0, 0, 0], \"translation\": [0, 0, 0], \"scale\": [3.6, 3.6, 3.6]},\n"
+                + "    \"ground\": {\"rotation\": [90, 0, 0], \"translation\": [0, 2, 0], \"scale\": [0.5, 0.5, 0.5]},\n"
+                + "    \"fixed\": {\"rotation\": [0, 0, 0], \"translation\": [0, 0, 0], \"scale\": [1, 1, 1]},\n"
+                + "    \"thirdperson_righthand\": {\"rotation\": [0, 0, 0], \"translation\": [0, 3, 1], \"scale\": [0.45, 0.45, 0.45]},\n"
+                + "    \"thirdperson_lefthand\": {\"rotation\": [0, 0, 0], \"translation\": [0, 3, 1], \"scale\": [0.45, 0.45, 0.45]},\n"
+                + "    \"firstperson_righthand\": {\"rotation\": [0, 0, 0], \"translation\": [0, 3, 0], \"scale\": [0.55, 0.55, 0.55]},\n"
+                + "    \"firstperson_lefthand\": {\"rotation\": [0, 0, 0], \"translation\": [0, 3, 0], \"scale\": [0.55, 0.55, 0.55]}\n"
                 + "  }\n"
                 + "}";
         writeString(file, json);
@@ -203,185 +229,481 @@ public final class ResourcePackGenerator {
     }
 
     private static void drawRankCard(CardRank rank, String emblem, File out) throws IOException {
-        int s = 64;
-        BufferedImage img = new BufferedImage(s, s, BufferedImage.TYPE_INT_ARGB);
+        int W = 192;
+        int H = 120;
+        BufferedImage img = new BufferedImage(W, H, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_OFF);
+
         Color rc = parseColor(rank.color());
-        Color rcDark = mix(rc, Color.BLACK, 0.58);
-        Color rcDeep = mix(rc, Color.BLACK, 0.84);
-        Color bright = mix(rc, Color.WHITE, 0.35);
-        Color gold = new Color(0xFBBF24);
-        Color goldDark = new Color(0xB45309);
-        Color ink = new Color(0x0B1120);
         int tier = rank.tier();
-        Random rnd = new Random(rank.id().hashCode() * 977L + 11);
+        boolean scroll = tier >= 6;
+        Color gold = new Color(0xF6C453);
+        Color goldDark = new Color(0x8A5A12);
+        Color goldLight = new Color(0xFFE08A);
+        Color ink = new Color(0x1B1308);
+        Color cream = new Color(0xFFF3D0);
+
+        Color base;
+        Color base2;
+        Color baseDeep;
+        Color headerBg;
+        Color headerText;
+        Color bodyText;
+        Color subText;
+        Color accent;
+        Color panelBg;
+        Color panelDark;
+        if (scroll) {
+            Color paper = mix(new Color(0xE9DFC2), rc, 0.12);
+            Color paperDark = mix(new Color(0xCBB98F), rc, 0.18);
+            ink = mix(new Color(0x2C2A1A), rc, 0.10);
+            base = paper;
+            base2 = mix(paper, paperDark, 0.65);
+            baseDeep = mix(paperDark, ink, 0.18);
+            headerBg = mix(new Color(0x3B3420), rc, 0.22);
+            headerText = new Color(0xF7EBCB);
+            subText = mix(new Color(0xF7EBCB), headerBg, 0.35);
+            bodyText = ink;
+            accent = mix(rc, gold, 0.55);
+            panelBg = mix(paperDark, ink, 0.12);
+            panelDark = mix(panelBg, ink, 0.38);
+        } else {
+            base = mix(rc, new Color(0x3A1E16), 0.22);
+            base2 = mix(rc, Color.BLACK, 0.52);
+            baseDeep = mix(rc, Color.BLACK, 0.80);
+            headerBg = mix(rc, Color.BLACK, 0.72);
+            headerText = cream;
+            subText = mix(cream, headerBg, 0.25);
+            bodyText = cream;
+            accent = gold;
+            panelBg = baseDeep;
+            panelDark = mix(rc, Color.BLACK, 0.88);
+        }
+        Random rnd = new Random(rank.id().hashCode() * 977L + 31);
         clear(g);
 
-        // силуэт карты со срезанными углами
-        g.setColor(Color.BLACK);
-        g.fillRect(3, 1, 58, 62);
-        g.fillRect(1, 3, 62, 58);
-        g.setColor(rcDark);
-        g.fillRect(4, 2, 56, 60);
-        g.fillRect(2, 4, 60, 56);
-        g.setColor(rc);
-        g.fillRect(5, 3, 54, 58);
-        g.fillRect(3, 5, 58, 54);
-        g.setColor(bright);
-        g.fillRect(6, 4, 52, 1);
-        g.fillRect(4, 6, 1, 52);
-        g.setColor(rcDark);
-        g.fillRect(6, 59, 52, 1);
-        g.fillRect(59, 6, 1, 52);
-
-        // внутренняя тёмная панель
-        g.setColor(ink);
-        g.fillRect(6, 6, 52, 52);
-        g.setColor(rcDeep);
-        g.fillRect(7, 7, 50, 50);
-        for (int i = 0; i < 170; i++) {
-            g.setColor(mix(rcDeep, rnd.nextBoolean() ? Color.WHITE : Color.BLACK, 0.08 + rnd.nextDouble() * 0.2));
-            g.fillRect(8 + rnd.nextInt(48), 8 + rnd.nextInt(48), 1, 1);
-        }
-        g.setColor(mix(rcDeep, rc, 0.22));
-        for (int i = -48; i < 64; i += 9) {
-            g.drawLine(i + 7, 56, i + 63, 8);
-        }
-
-        // золотая филигрань
+        // Тень, внешняя рамка и карточная основа
+        g.setColor(new Color(0, 0, 0, 90));
+        g.fillRoundRect(3, 4, 186, 114, 10, 10);
+        g.setColor(mix(headerBg, Color.BLACK, 0.42));
+        g.fillRoundRect(1, 1, 188, 116, 9, 9);
         g.setColor(goldDark);
-        g.drawRect(9, 9, 46, 46);
-        g.setColor(gold);
-        g.drawLine(10, 10, 54, 10);
-        g.drawLine(10, 10, 10, 54);
-        g.setColor(mix(gold, Color.BLACK, 0.3));
-        g.drawLine(10, 54, 54, 54);
-        g.drawLine(54, 10, 54, 54);
+        g.fillRoundRect(2, 2, 186, 114, 8, 8);
+        g.setPaint(new GradientPaint(0, 0, base, 0, H, base2));
+        g.fillRoundRect(4, 4, 182, 110, 7, 7);
 
-        // угловые самоцветы
-        int[][] corners = {{12, 12}, {48, 12}, {12, 48}, {48, 48}};
-        for (int[] c : corners) {
-            g.setColor(ink);
-            g.fillRect(c[0] - 1, c[1] - 1, 5, 5);
-            g.setColor(tier >= 6 ? gold : bright);
-            g.fillRect(c[0], c[1], 3, 3);
-            g.setColor(Color.WHITE);
-            g.fillRect(c[0], c[1], 1, 1);
+        Shape oldClip = g.getClip();
+        g.setClip(new RoundRectangle2D.Double(4, 4, 182, 110, 7, 7));
+
+        // Зернистость картона / пергамента
+        int speckles = scroll ? 260 : 190;
+        for (int i = 0; i < speckles; i++) {
+            g.setColor(mix(base2, rnd.nextBoolean() ? Color.WHITE : Color.BLACK, 0.05 + rnd.nextDouble() * 0.12));
+            g.fillRect(5 + rnd.nextInt(180), 5 + rnd.nextInt(108), 1 + (rnd.nextInt(5) == 0 ? 1 : 0), 1);
+        }
+        // Тонкие гильошные диагонали
+        g.setColor(withAlpha(mix(base2, Color.WHITE, 0.12), scroll ? 38 : 34));
+        for (int x = -H; x < W; x += 11) {
+            g.drawLine(x, 40, x + 76, 116);
+        }
+
+        String[] emblemPat = emblemPattern(emblem);
+        // Крупный водяной знак-эмблема справа
+        drawEmblem(g, emblemPat, 132, 45, 5, withAlpha(scroll ? ink : Color.WHITE, scroll ? 22 : 18), null);
+
+        // Верхняя плашка
+        g.setColor(headerBg);
+        g.fillRect(4, 4, 182, 34);
+        g.setColor(mix(headerBg, Color.WHITE, 0.08));
+        for (int i = 0; i < 40; i++) {
+            g.fillRect(5 + rnd.nextInt(180), 5 + rnd.nextInt(32), 1, 1);
         }
         g.setColor(goldDark);
-        for (int y = 22; y <= 46; y += 7) {
-            g.fillRect(9, y, 1, 3);
-            g.fillRect(54, y, 1, 3);
-        }
-
-        // медальон
-        int cx = 32, cy = 35, rad = 14;
-        g.setColor(ink);
-        for (int y = -rad - 2; y <= rad + 2; y++) {
-            for (int x = -rad - 2; x <= rad + 2; x++) {
-                if (Math.hypot(x, y) <= rad + 2) {
-                    g.fillRect(cx + x, cy + y, 1, 1);
-                }
-            }
-        }
-        g.setColor(rcDark);
-        for (int y = -rad; y <= rad; y++) {
-            for (int x = -rad; x <= rad; x++) {
-                if (Math.hypot(x, y) <= rad) {
-                    g.fillRect(cx + x, cy + y, 1, 1);
-                }
-            }
-        }
-        g.setColor(mix(rcDeep, Color.BLACK, 0.25));
-        for (int y = -rad + 2; y <= rad - 2; y++) {
-            for (int x = -rad + 2; x <= rad - 2; x++) {
-                if (Math.hypot(x, y) <= rad - 2) {
-                    g.fillRect(cx + x, cy + y, 1, 1);
-                }
-            }
-        }
+        g.fillRect(4, 36, 182, 2);
         g.setColor(gold);
-        for (int a = 0; a < 360; a += 3) {
-            double r = Math.toRadians(a);
-            g.fillRect(cx + (int) Math.round(Math.cos(r) * (rad - 1)), cy + (int) Math.round(Math.sin(r) * (rad - 1)), 1, 1);
-        }
-        if (tier >= 6) {
-            g.setColor(mix(gold, Color.WHITE, 0.3));
-            int[][] rays = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
-            for (int[] d : rays) {
-                for (int k = rad + 2; k < rad + 6; k++) {
-                    g.fillRect(cx + d[0] * k, cy + d[1] * k, 1, 1);
-                }
-            }
-        }
+        g.fillRect(4, 38, 182, 1);
 
-        // эмблема ранга с тенью
-        String[] pattern = emblemPattern(emblem);
-        int px = 2;
-        int gw = pattern[0].length() * px;
-        int gh = pattern.length * px;
-        int ox = cx - gw / 2;
-        int oy = cy - gh / 2;
-        for (int pass = 0; pass < 2; pass++) {
-            int off = pass == 0 ? 1 : 0;
-            for (int y = 0; y < pattern.length; y++) {
-                for (int x = 0; x < pattern[y].length(); x++) {
-                    char ch = pattern[y].charAt(x);
-                    if (ch == '#') {
-                        g.setColor(pass == 0 ? mix(rcDeep, Color.BLACK, 0.5) : bright);
-                        g.fillRect(ox + x * px + off, oy + y * px + off, px, px);
-                    } else if (ch == '+') {
-                        g.setColor(pass == 0 ? mix(rcDeep, Color.BLACK, 0.5) : gold);
-                        g.fillRect(ox + x * px + off, oy + y * px + off, px, px);
-                    }
-                }
-            }
-        }
+        // Герб в щите слева в шапке
+        g.setColor(mix(headerBg, Color.BLACK, 0.35));
+        g.fillRoundRect(8, 6, 28, 26, 5, 5);
+        g.setColor(gold);
+        g.drawRoundRect(8, 6, 28, 26, 5, 5);
+        g.setColor(goldLight);
+        g.drawRoundRect(9, 7, 26, 24, 4, 4);
+        drawEmblem(g, emblemPat, 12, 9, 2, headerText, withAlpha(Color.BLACK, 120));
 
-        // лента с названием ранга
-        g.setColor(ink);
-        g.fillRect(5, 1, 54, 16);
-        g.fillRect(3, 4, 58, 10);
-        g.setColor(rcDark);
-        g.fillRect(7, 2, 50, 14);
-        g.fillRect(4, 5, 56, 8);
-        g.setColor(rc);
-        g.fillRect(9, 3, 46, 12);
-        g.fillRect(6, 5, 52, 8);
-        g.setColor(bright);
-        g.fillRect(9, 3, 46, 1);
-        g.setColor(ink);
-        g.fillRect(4, 5, 2, 3);
-        g.fillRect(4, 10, 2, 3);
-        g.fillRect(58, 5, 2, 3);
-        g.fillRect(58, 10, 2, 3);
-        drawPixelText(g, rank.label(), 32, 2, 2, ink, mix(ink, rcDark, 0.35));
+        // Заголовок
+        tinyText(g, "AURAGUILD", 41, 5, 2, headerText, mix(headerBg, Color.BLACK, 0.55));
+        tinyText(g, "ADVENTURER ID CARD", 41, 18, 1, subText, mix(headerBg, Color.BLACK, 0.4));
+        tinyText(g, "AURACODE GUILD REGISTRY", 41, 27, 1, mix(subText, headerBg, 0.32), null);
 
-        // звёзды ранга
-        int totalW = tier * 4 - 1;
-        int sx = 32 - totalW / 2;
+        // Серийный номер, звёзды класса и подпись класса справа
+        String serial = "ID AG-" + rank.label() + "-" + (100 + tier * 37);
+        tinyTextRight(g, serial, 183, 5, 1, headerText, mix(headerBg, Color.BLACK, 0.5));
         for (int i = 0; i < tier; i++) {
-            int x = sx + i * 4;
-            int y = 52;
-            g.setColor(ink);
-            g.fillRect(x - 1, y - 1, 5, 5);
-            g.setColor(tier >= 8 ? gold : bright);
-            g.fillRect(x, y, 3, 3);
-            g.setColor(Color.WHITE);
-            g.fillRect(x, y, 1, 1);
+            int sx = 183 - (tier - i) * 5;
+            drawStar(g, sx, 16, 2, tier >= 8 ? goldLight : headerText, mix(headerBg, Color.BLACK, 0.55));
         }
-        g.setColor(goldDark);
-        g.fillRect(14, 50, 36, 1);
-        g.setColor(ink);
-        g.fillRect(51, 48, 5, 5);
+        tinyTextRight(g, "CLASS " + tier + "/10", 183, 25, 1, accent, mix(headerBg, Color.BLACK, 0.5));
+
+        // Фоновая схема-компас (референс пергаментного сертификата)
+        if (scroll) {
+            drawSchematic(g, 169, 82, 25, withAlpha(ink, 52), withAlpha(ink, 28));
+        } else {
+            drawSchematic(g, 169, 82, 24, withAlpha(cream, 34), withAlpha(cream, 20));
+        }
+
+        // Двойная рамка и уголки
+        g.setColor(withAlpha(scroll ? ink : goldDark, 190));
+        g.drawRect(5, 5, 180, 108);
+        g.setColor(withAlpha(scroll ? accent : gold, 185));
+        g.drawRect(6, 6, 178, 106);
+        for (int[] c : new int[][]{{5, 5}, {183, 5}, {5, 110}, {183, 110}}) {
+            g.setColor(scroll ? ink : goldDark);
+            g.fillRect(c[0], c[1], 5, 5);
+            g.setColor(scroll ? accent : goldLight);
+            g.fillRect(c[0] + 1, c[1] + 1, 3, 3);
+        }
+
+        // Портретная рамка с гербом ранга
+        g.setColor(panelDark);
+        g.fillRoundRect(8, 42, 60, 67, 5, 5);
         g.setColor(gold);
-        g.fillRect(52, 49, 3, 3);
+        g.drawRoundRect(8, 42, 60, 67, 5, 5);
+        g.setColor(accent);
+        g.drawRoundRect(9, 43, 58, 65, 4, 4);
+        g.setColor(panelBg);
+        g.fillRect(11, 45, 54, 61);
+
+        int pcx = 38;
+        int pcy = 75;
+        for (int i = 0; i < 16; i++) {
+            double a1 = Math.toRadians(i * 22.5);
+            double a2 = Math.toRadians(i * 22.5 + 11.25);
+            int x1 = pcx + (int) (Math.cos(a1) * 34);
+            int y1 = pcy + (int) (Math.sin(a1) * 34);
+            int x2 = pcx + (int) (Math.cos(a2) * 34);
+            int y2 = pcy + (int) (Math.sin(a2) * 34);
+            g.setColor(withAlpha(i % 2 == 0 ? accent : goldLight, scroll ? 42 : 56));
+            Polygon tri = new Polygon();
+            tri.addPoint(pcx, pcy);
+            tri.addPoint(x1, y1);
+            tri.addPoint(x2, y2);
+            g.fillPolygon(tri);
+        }
+        g.setColor(withAlpha(accent, 190));
+        g.drawOval(pcx - 20, pcy - 20, 40, 40);
+        g.drawOval(pcx - 16, pcy - 16, 32, 32);
+        drawEmblem(g, emblemPat, pcx - 15, pcy - 15, 3, scroll ? ink : headerText, withAlpha(Color.BLACK, 115));
+        for (int[] pt : new int[][]{{11, 46}, {63, 46}, {11, 104}, {63, 104}}) {
+            g.setColor(gold);
+            g.fillRect(pt[0], pt[1], 2, 2);
+        }
+        tinyTextCentered(g, "GUILD SEAL", pcx, 100, 1, accent, withAlpha(Color.BLACK, 90));
+
+        // Правая часть: ранг, титул, гильдия
+        Color textShadow = scroll ? withAlpha(Color.BLACK, 60) : mix(baseDeep, Color.BLACK, 0.4);
+        tinyText(g, "RANK " + rank.label(), 76, 42, 2, bodyText, textShadow);
+        tinyText(g, rankEnglishTitle(rank), 76, 55, 1, scroll ? mix(ink, accent, 0.35) : accent, null);
+        tinyText(g, "AURAGUILD ADVENTURER GUILD", 76, 63, 1, scroll ? mix(ink, base, 0.28) : subText, null);
+        g.setColor(withAlpha(scroll ? ink : goldDark, 170));
+        g.fillRect(76, 71, 110, 1);
+        g.setColor(withAlpha(scroll ? ink : gold, 95));
+        g.fillRect(76, 73, 110, 1);
+
+        // Поля удостоверения
+        tinyText(g, "EXP: QUESTS", 76, 77, 1, bodyText, null);
+        tinyTextRight(g, "TIER " + String.format("%02d", tier) + "/10", 183, 77, 1, bodyText, null);
+        tinyText(g, "OWNER: MEMBER", 76, 85, 1, bodyText, null);
+        tinyTextRight(g, "WORLD: GUILD", 183, 85, 1, bodyText, null);
+
+        // Полоски характеристик
+        int barY = 93;
+        tinyText(g, "ATK", 76, barY, 1, bodyText, null);
+        drawStatBar(g, 90, barY, 4, Math.min(4, 1 + tier / 3), accent, goldLight, scroll ? ink : panelDark);
+        tinyText(g, "DEF", 110, barY, 1, bodyText, null);
+        drawStatBar(g, 124, barY, 4, Math.min(4, 1 + tier / 4), accent, goldLight, scroll ? ink : panelDark);
+        tinyText(g, "LUCK", 144, barY, 1, bodyText, null);
+        drawStatBar(g, 162, barY, 4, Math.min(4, 1 + (tier + 1) / 3), accent, goldLight, scroll ? ink : panelDark);
+
+        tinyText(g, "STATUS: ACTIVE", 76, 101, 1, scroll ? mix(ink, accent, 0.25) : subText, null);
+        tinyTextRight(g, "SIGN", 154, 101, 1, scroll ? ink : subText, null);
+
+        // Штрихкод
+        g.setColor(scroll ? ink : cream);
+        int bx = 76;
+        for (int i = 0; i < 18; i++) {
+            int bw = (i % 3 == 1) ? 2 : 1;
+            if ((i + rnd.nextInt(2)) % 2 == 0) {
+                g.fillRect(bx, 106, bw, 7);
+            }
+            bx += bw + 1;
+            if (bx > 108) {
+                break;
+            }
+        }
+
+        // Подпись и восковая печать
+        drawSignature(g, 114, 104, tier, scroll ? ink : ink, scroll ? null : mix(baseDeep, Color.BLACK, 0.4));
+        drawWaxSeal(g, 174, 104, 8, mix(rc, new Color(0xB4231A), scroll ? 0.42 : 0.32), gold, goldLight);
+
+        g.setClip(oldClip);
+        g.setColor(withAlpha(Color.WHITE, 58));
+        g.drawRoundRect(4, 4, 182, 110, 7, 7);
         g.dispose();
+
         File parent = out.getParentFile();
         if (parent != null) {
             parent.mkdirs();
         }
         ImageIO.write(img, "png", out);
+    }
+
+    private static String rankEnglishTitle(CardRank rank) {
+        return switch (rank) {
+            case F -> "NOVICE ADVENTURER";
+            case E -> "SEEKER OF ADVENTURE";
+            case D -> "BRONZE ADVENTURER";
+            case C -> "SILVER ADVENTURER";
+            case B -> "GOLD ADVENTURER";
+            case A -> "PLATINUM ADVENTURER";
+            case S -> "MASTER ADVENTURER";
+            case SS -> "LEGENDARY ADVENTURER";
+            case SSS -> "MYTHIC ADVENTURER";
+            case SSS_PLUS -> "ASCENDED ADVENTURER";
+        };
+    }
+
+    private static Color withAlpha(Color c, int a) {
+        return new Color(c.getRed(), c.getGreen(), c.getBlue(), Math.max(0, Math.min(255, a)));
+    }
+
+    private static String[] tinyGlyph(char c) {
+        return switch (c) {
+            case 'A' -> new String[]{"010", "101", "111", "101", "101"};
+            case 'B' -> new String[]{"110", "101", "110", "101", "110"};
+            case 'C' -> new String[]{"011", "100", "100", "100", "011"};
+            case 'D' -> new String[]{"110", "101", "101", "101", "110"};
+            case 'E' -> new String[]{"111", "100", "110", "100", "111"};
+            case 'F' -> new String[]{"111", "100", "110", "100", "100"};
+            case 'G' -> new String[]{"011", "100", "101", "101", "011"};
+            case 'H' -> new String[]{"101", "101", "111", "101", "101"};
+            case 'I' -> new String[]{"111", "010", "010", "010", "111"};
+            case 'J' -> new String[]{"001", "001", "001", "101", "010"};
+            case 'K' -> new String[]{"101", "101", "110", "101", "101"};
+            case 'L' -> new String[]{"100", "100", "100", "100", "111"};
+            case 'M' -> new String[]{"101", "111", "111", "101", "101"};
+            case 'N' -> new String[]{"101", "111", "111", "111", "101"};
+            case 'O' -> new String[]{"010", "101", "101", "101", "010"};
+            case 'P' -> new String[]{"110", "101", "110", "100", "100"};
+            case 'Q' -> new String[]{"010", "101", "101", "111", "011"};
+            case 'R' -> new String[]{"110", "101", "110", "101", "101"};
+            case 'S' -> new String[]{"011", "100", "010", "001", "110"};
+            case 'T' -> new String[]{"111", "010", "010", "010", "010"};
+            case 'U' -> new String[]{"101", "101", "101", "101", "111"};
+            case 'V' -> new String[]{"101", "101", "101", "101", "010"};
+            case 'W' -> new String[]{"101", "101", "111", "111", "101"};
+            case 'X' -> new String[]{"101", "101", "010", "101", "101"};
+            case 'Y' -> new String[]{"101", "101", "010", "010", "010"};
+            case 'Z' -> new String[]{"111", "001", "010", "100", "111"};
+            case '0' -> new String[]{"111", "101", "101", "101", "111"};
+            case '1' -> new String[]{"010", "110", "010", "010", "111"};
+            case '2' -> new String[]{"111", "001", "111", "100", "111"};
+            case '3' -> new String[]{"111", "001", "111", "001", "111"};
+            case '4' -> new String[]{"101", "101", "111", "001", "001"};
+            case '5' -> new String[]{"111", "100", "111", "001", "111"};
+            case '6' -> new String[]{"111", "100", "111", "101", "111"};
+            case '7' -> new String[]{"111", "001", "001", "010", "010"};
+            case '8' -> new String[]{"111", "101", "111", "101", "111"};
+            case '9' -> new String[]{"111", "101", "111", "001", "111"};
+            case '-' -> new String[]{"000", "000", "111", "000", "000"};
+            case '+' -> new String[]{"000", "010", "111", "010", "000"};
+            case ':' -> new String[]{"000", "010", "000", "010", "000"};
+            case '.' -> new String[]{"000", "000", "000", "000", "010"};
+            case '/' -> new String[]{"001", "001", "010", "100", "100"};
+            case '\'' -> new String[]{"010", "010", "000", "000", "000"};
+            default -> null;
+        };
+    }
+
+    private static int tinyWidth(String text, int scale) {
+        return text.length() * 4 * scale - scale;
+    }
+
+    private static int tinyText(Graphics2D g, String text, int x, int y, int scale, Color color, Color shadow) {
+        String up = text == null ? "" : text.toUpperCase();
+        int cursor = x;
+        for (int pass = 0; pass < 2; pass++) {
+            if (pass == 0 && shadow == null) {
+                continue;
+            }
+            int px = x;
+            int off = pass == 0 ? (scale > 1 ? 2 : 1) : 0;
+            g.setColor(pass == 0 ? shadow : color);
+            for (int i = 0; i < up.length(); i++) {
+                String[] rows = tinyGlyph(up.charAt(i));
+                if (rows != null) {
+                    for (int r = 0; r < rows.length; r++) {
+                        String row = rows[r];
+                        for (int c = 0; c < row.length(); c++) {
+                            if (row.charAt(c) == '1') {
+                                g.fillRect(px + c * scale + off, y + r * scale + off, scale, scale);
+                            }
+                        }
+                    }
+                }
+                px += 4 * scale;
+            }
+            cursor = px;
+        }
+        return cursor - x - scale;
+    }
+
+    private static void tinyTextRight(Graphics2D g, String text, int rightX, int y, int scale, Color color, Color shadow) {
+        int w = tinyWidth(text, scale);
+        tinyText(g, text, rightX - w, y, scale, color, shadow);
+    }
+
+    private static void tinyTextCentered(Graphics2D g, String text, int centerX, int y, int scale, Color color, Color shadow) {
+        int w = tinyWidth(text, scale);
+        tinyText(g, text, centerX - w / 2, y, scale, color, shadow);
+    }
+
+    private static void drawStar(Graphics2D g, int cx, int cy, int r, Color fill, Color outline) {
+        Polygon p = new Polygon();
+        for (int i = 0; i < 10; i++) {
+            double a = -Math.PI / 2.0 + i * Math.PI / 5.0;
+            double rr = (i % 2 == 0) ? r : r * 0.42;
+            p.addPoint(cx + (int) Math.round(Math.cos(a) * rr), cy + (int) Math.round(Math.sin(a) * rr));
+        }
+        g.setColor(fill);
+        g.fillPolygon(p);
+        if (outline != null) {
+            g.setColor(outline);
+            g.drawPolygon(p);
+        }
+    }
+
+    private static void drawEmblem(Graphics2D g, String[] pattern, int ox, int oy, int px, Color main, Color shadow) {
+        if (pattern == null) {
+            return;
+        }
+        for (int pass = 0; pass < 2; pass++) {
+            if (pass == 0 && shadow == null) {
+                continue;
+            }
+            int off = pass == 0 ? 1 : 0;
+            for (int y = 0; y < pattern.length; y++) {
+                String row = pattern[y];
+                for (int x = 0; x < row.length(); x++) {
+                    if (row.charAt(x) == '#') {
+                        g.setColor(pass == 0 ? shadow : main);
+                        g.fillRect(ox + x * px + off, oy + y * px + off, px, px);
+                    }
+                }
+            }
+        }
+    }
+
+    private static void drawSchematic(Graphics2D g, int cx, int cy, int r, Color outer, Color inner) {
+        g.setColor(outer);
+        g.drawOval(cx - r, cy - r, r * 2, r * 2);
+        g.drawOval(cx - r * 2 / 3, cy - r * 2 / 3, r * 4 / 3, r * 4 / 3);
+        g.setColor(inner);
+        g.drawLine(cx - r, cy, cx + r, cy);
+        g.drawLine(cx, cy - r, cx, cy + r);
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4.0;
+            int x1 = cx + (int) Math.round(Math.cos(a) * r * 0.35);
+            int y1 = cy + (int) Math.round(Math.sin(a) * r * 0.35);
+            int x2 = cx + (int) Math.round(Math.cos(a) * r);
+            int y2 = cy + (int) Math.round(Math.sin(a) * r);
+            g.drawLine(x1, y1, x2, y2);
+        }
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8.0;
+            int x1 = cx + (int) Math.round(Math.cos(a) * r * 0.9);
+            int y1 = cy + (int) Math.round(Math.sin(a) * r * 0.9);
+            g.fillRect(x1, y1, 2, 2);
+        }
+        g.setColor(outer);
+        g.drawOval(cx - 7, cy - 7, 14, 14);
+        g.fillOval(cx - 2, cy - 2, 4, 4);
+        // Маленькая схема-пирамида сверху справа
+        g.drawLine(cx - 14, cy - r - 6, cx + 2, cy - r - 16);
+        g.drawLine(cx + 2, cy - r - 16, cx + 14, cy - r - 6);
+        g.drawLine(cx - 14, cy - r - 6, cx + 14, cy - r - 6);
+        g.drawLine(cx - 6, cy - r - 6, cx + 2, cy - r - 16);
+        g.drawLine(cx + 8, cy - r - 6, cx + 2, cy - r - 16);
+    }
+
+    private static void drawStatBar(Graphics2D g, int x, int y, int segments, int filled, Color fill, Color highlight, Color bg) {
+        for (int i = 0; i < segments; i++) {
+            g.setColor(bg);
+            g.fillRect(x + i * 4, y - 1, 4, 7);
+            if (i < filled) {
+                g.setColor(fill);
+                g.fillRect(x + i * 4, y, 3, 5);
+                g.setColor(highlight);
+                g.fillRect(x + i * 4, y, 3, 1);
+            } else {
+                g.setColor(withAlpha(fill, 70));
+                g.fillRect(x + i * 4, y, 3, 5);
+            }
+        }
+    }
+
+    private static void drawSignature(Graphics2D g, int x, int y, int tier, Color ink, Color shadow) {
+        Path2D p = new Path2D.Double();
+        p.moveTo(x, y + 5);
+        p.curveTo(x + 3, y - 2, x + 5, y + 8, x + 10, y + 4);
+        p.curveTo(x + 14, y + 1, x + 15, y + 7, x + 22, y + 5);
+        p.curveTo(x + 27, y + 4, x + 31, y + 6, x + 35, y + 2);
+        p.curveTo(x + 38, y - 2, x + 39, y + 7, x + 46, y + 4);
+        p.curveTo(x + 49, y + 3, x + 51, y + 1, x + 53, y + 4);
+        if (tier >= 5) {
+            p.lineTo(x + 55, y + 4);
+            p.curveTo(x + 57, y + 7, x + 58, y + 1, x + 60, y + 4);
+        }
+        Path2D flourish = new Path2D.Double();
+        flourish.moveTo(x - 2, y + 7);
+        flourish.curveTo(x + 14, y + 11, x + 36, y + 10, x + 56, y + 6);
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setStroke(new BasicStroke(1.4f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        if (shadow != null) {
+            g.setColor(shadow);
+            g.translate(1, 1);
+            g.draw(p);
+            g.draw(flourish);
+            g.translate(-1, -1);
+        }
+        g.setColor(ink);
+        g.draw(p);
+        g.setStroke(new BasicStroke(1.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(flourish);
+        g.setStroke(new BasicStroke(1.0f));
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
+    }
+
+    private static void drawWaxSeal(Graphics2D g, int cx, int cy, int r, Color seal, Color gold, Color goldLight) {
+        g.setColor(mix(seal, Color.BLACK, 0.4));
+        for (int i = 0; i < 12; i++) {
+            double a = i * Math.PI / 6.0;
+            int sx = cx + (int) Math.round(Math.cos(a) * (r - 1));
+            int sy = cy + (int) Math.round(Math.sin(a) * (r - 1));
+            g.fillOval(sx - 2, sy - 2, 5, 5);
+        }
+        g.setColor(seal);
+        g.fillOval(cx - r, cy - r, r * 2, r * 2);
+        g.setColor(mix(seal, Color.WHITE, 0.18));
+        g.fillOval(cx - r + 2, cy - r + 2, r * 2 - 5, r * 2 - 5);
+        g.setColor(mix(seal, Color.BLACK, 0.28));
+        g.fillOval(cx - r + 3, cy - r + 3, r * 2 - 6, r * 2 - 6);
+        g.setColor(gold);
+        g.drawOval(cx - r + 3, cy - r + 3, r * 2 - 6, r * 2 - 6);
+        tinyTextCentered(g, "AG", cx, cy - 2, 1, goldLight, withAlpha(Color.BLACK, 120));
     }
 
     private static String[] emblemPattern(String emblem) {
